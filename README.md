@@ -2,116 +2,93 @@
 
 *Russell's favourite, 心头好，so many first-times with this project.*
 
----
+## Astra got the flag. Twice in a row.
 
-## One Mario game, played by multiple AI approaches. Everything in the cloud.
+<p align="center">
+  <img src="Mario_OpenAI/docs/run_6.webp" width="384" alt="Run 6, Mario climbs the last staircase and jumps toward the flagpole in World 1-1">
+  <br>
+  <strong>Run 6 · GPT-6.3 Astra · World 1-1 · 19.517 seconds of game time</strong>
+  <br>
+  <a href="Mario_OpenAI/README.md#six-lives-in-world-1-1">See all six attempts</a>
+</p>
 
-`Mario_Ops` is a cloud-native playground for experimenting with different ways of making an AI play **Super Mario Bros. 1-1**.
+I used to wonder whether Astra could stay alive for 20 seconds. On the fastest
+run here, the game was already over by then. Mario had reached the flag.
 
-The project started as a Double DQN reinforcement-learning experiment and has grown into a repository for comparing different approaches to a same problem:
+Watching the earlier attempts, I kept thinking about where Mario **landed**.
+He could clear a pit beautifully and come down right on a Goomba. Could he
+figure out, in the first few seconds of a game, how long to hold the jump
+button and use that knowledge later?
 
-- Train a Double DQN entirely in **Google Colab**.
-- Train a Double DQN entirely in **GitHub Codespaces**.
-- Train a Double DQN using **parallel simulation environments** (upto 64) on **AWS** infrastructure.
-- Or, skip training entirely and use a general-purpose **OpenAI vision model** to play directly from screenshots.
+For V3 I kept the same seven controller choices and gave Astra six blank
+notes. It could write down what happened after a jump and change its mind
+later. Every life started with an empty notebook, including the one right
+after the first win.
 
-This project takes a simple approach:
+**Run 5 took 20.217 game seconds. Run 6 was 42 frames faster.** These were
+the last two games in a three-game benchmark. The [experiment notes](Mario_OpenAI/README.md)
+show the misses too, along with what Astra wrote, how the controller works
+and what each game cost.
 
-> Fork this repo, (give it a Star), and let AI play Mario in your preferred cloud.
+## How I got here
 
-- No local GPU, Python installation, or Docker setup is required.
-- Click one button, and everything is ready in your browser.
+I started in [Google Colab](Mario_Colab/README.md), training a Double DQN to
+play Super Mario Bros. 1-1. Then I wanted to run the same training from a
+browser in GitHub Codespaces and see how far I could scale it on
+[AWS](Mario_AWS/README.md), with up to 64 parallel environments.
 
----
+That led to a different question. How far could a general-purpose vision
+model get on its first life, with screenshots, a few game measurements
+and no Mario training run? [Mario_OpenAI](Mario_OpenAI/README.md) is where
+I tried it. The emulator pauses for every API call, so the videos play at
+game speed even when the model takes its time.
 
-## Quick Start
-
-Choose one of the following options depending on how you want to run the project.
-
-### 1. Run `Mario_Colab.ipynb` in Google Colab
-
-- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/xqzr2000/Mario_Ops/blob/main/Mario_Colab/Mario_Colab.ipynb)
-- Go with the flow (*just follow the steps in the notebook*).
-
-### 2. Test Training in GitHub Codespaces
-
-- Fork this repo → Click the green `Code` button → `Codespaces` tab → `Create codespace on main`.
-- Paste the following into your Codespace terminal to run a short test training session:
-
-```bash
-# 20-episode test run
-# takes about 5 minutes to complete
-
-N_ENVS=2 \
-NUM_EPISODES=20 \
-BURNIN=5 \
-LOG_EVERY_EPISODES=5 \
-EVAL_EVERY_EPISODES=10 \
-EVAL_EPISODES=5 \
-python train.py
-```
-
-### 3. Train on AWS, using an EC2 instance with 64 vCPUs
-
-- Start GitHub Codespaces normally, the AWS CLI environment is already built in.
-- Follow the steps in this [README](https://github.com/xqzr2000/Mario_Ops/blob/main/Mario_AWS/README.md) (*I’m still working on making this README foolproof, but everything is ready to go.*)
-
-
-### 4. Let OpenAI Play Mario
-
-- Start GitHub Codespaces normally, `Mario_Ops.code-workspace` will take care of you.
-- Set `OPENAI_API_KEY` as a Codespaces secret, then [try GPT-6.3 Astra or compare runs](Mario_OpenAI/README.md#try-gpt-63-astra).
-
-
-*The `.devcontainer/devcontainer.json` file automatically builds and configures the entire development environment, including AWS CLI, based on `Dockerfile.develop`.* 
-
-*Codespace opens in `Mario_AWS` by default, making it easy to run a quick training test. The `Mario_Ops.code-workspace` file provides a VS Code multi-root workspace, making it easy to switch between the `Mario_AWS` and `Mario_OpenAI` projects.*
-
----
-
-## One Mario, Multiple Intelligences
-
+### Earlier gameplay
 
 https://github.com/user-attachments/assets/e7f3d31f-e5ba-4efe-8907-3ec280b51ac4
 
+## Try it in the cloud
 
-```text
-Mario_Ops/
-│
-├── .devcontainer/
-│   ├── devcontainer.json
-│   └── Dockerfile.develop
-│
-├── Mario_AWS/
-│   ├── cloud/
-│   ├── mario_agent/
-│   ├── tools/
-│   ├── Dockerfile.deploy
-│   ├── config.py
-│   ├── play.py
-│   ├── README.md
-│   ├── requirements.txt
-│   └── train.py
-│
-├── Mario_Colab/
-│   ├── Mario_Colab.ipynb
-│   └── mario_net_best.chkpt.zip
-│
-├── Mario_OpenAI/
-│   ├── tools/
-│   ├── .env.example
-│   ├── config.py
-│   ├── openai_agent.py
-│   ├── openai_play.py
-│   ├── README.md
-│   ├── requirements.txt
-│   └── video_utils.py
-│
-├── Mario_CoreWeave/ (developing a neocloud approach)
-│
-├── Mario_Ops.code-workspace
-├── .gitignore
-└── README.md
+Fork this repo, give it a star if you like it, and pick a starting point.
+For Codespaces, open **Code → Codespaces → Create codespace on main**.
+The [dev container](.devcontainer/devcontainer.json) includes the emulator,
+Python dependencies and AWS CLI.
+
+### Let Astra play one life
+
+Add `OPENAI_API_KEY` as a Codespaces secret for this repository. This
+command uses the **paid** V3 settings from the two wins, which cost an
+estimated $3.70 and $3.61. Usage varies.
+
+```bash
+cd "$(git rev-parse --show-toplevel)/Mario_OpenAI"
+HARNESS_VERSION=3 OPENAI_REASONING_EFFORT=high \
+OPENAI_MAX_OUTPUT_TOKENS=8000 MAX_DECISIONS=160 python openai_play.py
 ```
 
----
+[Run the offline tests or repeat the benchmark](Mario_OpenAI/README.md#try-gpt-63-astra).
+To see both projects in the Codespaces Explorer, choose **File → Open Workspace
+from File** and open [Mario_Ops.code-workspace](Mario_Ops.code-workspace)
+at the repository root. Codespaces opens in `Mario_AWS` by default.
+
+### Train a Double DQN in Colab
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/xqzr2000/Mario_Ops/blob/main/Mario_Colab/Mario_Colab.ipynb)
+
+Follow the notebook from top to bottom. The [Colab folder](Mario_Colab/)
+also contains the trained checkpoint.
+
+### Test training in Codespaces
+
+Run a 20-episode test with two environments. Allow about five minutes.
+
+```bash
+cd "$(git rev-parse --show-toplevel)/Mario_AWS"
+N_ENVS=2 NUM_EPISODES=20 BURNIN=5 LOG_EVERY_EPISODES=5 \
+EVAL_EVERY_EPISODES=10 EVAL_EPISODES=5 python train.py
+```
+
+### Scale up on AWS
+
+Follow the [AWS guide](Mario_AWS/README.md) to run parallel training on a
+64-vCPU EC2 instance. AWS usage charges apply.

@@ -1,102 +1,221 @@
 # Mario_OpenAI
 
-A general-purpose vision model playing Super Mario Bros. 1-1 from raw
-screenshots, with no training, no checkpoint, and no gradient anywhere.
+**Can Mario learn how to jump in the first ten seconds of a game and use
+what he learned before that life ends?**
 
-The point is comparison. Same level, same 7-action `SIMPLE_MOVEMENT`
-space, same MP4 output format as `Mario_AWS` — so "how far did it get"
-means the same thing for both agents.
+After watching Astra clear a pit and land right next to two Goombas, I
+wanted to give it a chance to work that out. I kept all seven controller
+choices. I gave it six blank notes and a record of what happened when it
+pressed the buttons. It could start writing immediately, revise a guess
+halfway through the level and forget everything at the end.
 
-```
-NES emulator
-    │
-    ▼  up to 3 recent RGB screens (env.unwrapped.screen)
-    │
-    ├──────────────► captured every 4th frame → run.mp4
-    │
-    ▼  3x nearest-neighbour upscale → PNG → base64
-OpenAI vision model  +  telemetry (x, y, timer, Δx, stuck counter)
-    │
-    ▼  {"plan": [{"action": 3, "frames": 30}, {"action": 4, "frames": 24}]}
-    │
-    ▼  execute until the next observation or risk limit
-NES emulator
-    │
-    └──── repeat
-```
+GPT-6.3 Astra reached the World 1-1 flag on **Runs 5 and 6**. What caught
+my eye in the faster game was a jump that failed. Mario ran off a ledge,
+pressed A too late, then recovered on the stairs. [Astra wrote down what
+went wrong](#what-astra-wrote-during-one-life) while it was still playing.
 
-## Best Gameplays
+[Six attempts](#six-lives-in-world-1-1) · [Results and cost](#results-and-cost) ·
+[Try it in Codespaces](#try-gpt-63-astra) · [How V3 works](#how-v3-works)
 
-None of my tests has reached the flag yet. This fancy models (GPT-5.6-Sol, GPT-6-Astra) is 
-worse than my Colab trained double DQN. 
+## Six lives in World 1-1
 
-GPT-5.6-Sol:
+These short loops show the closing seconds of each recording. The emulator
+reports `flag_get` on contact, so a winning video ends before the flag
+slides down. Times below measure gameplay at 60 frames per second. The
+emulator pauses while Astra answers. Check [GitHub Releases](https://github.com/xqzr2000/Mario_Ops/releases)
+for published recordings.
 
-https://github.com/user-attachments/assets/28c32b6d-6b47-4971-ad3c-2ac57f646826
+### Runs 1 and 2 · Where will Mario land?
 
-https://github.com/user-attachments/assets/625fc5e1-e8ac-4326-933e-b3b53b0b1cb8
+| Run 1 · V2 low · 10.433 s | Run 2 · V2 high · 12.333 s |
+| :--- | :--- |
+| ![Mario comes down beside two Goombas](docs/run_1.webp) | ![Mario passes the first pair, then falls from a brick into more enemies](docs/run_2.webp) |
+| Mario cleared the gap. By the time Astra spotted the danger at the landing, Mario was almost on top of the two Goombas. | Mario got past that pair. At x = 1,903, Astra thought he was still on a brick. He ran off the edge and pressed A too late. |
 
-GPT-6-Astra
+For Run 2 I raised the reasoning effort, the output limit and the decision
+budget. Mario got 158 pixels farther. I still wanted him to have a way to
+remember how a particular jump had played out earlier in the level.
 
-https://github.com/user-attachments/assets/2f3948de-bfee-4233-84bc-97b97a61d8dc
+### Runs 3 and 4 · The first two lives with memory
 
+| Run 3 · V3 high · 3.800 s | Run 4 · V3 high · about 9.07 s |
+| :--- | :--- |
+| ![Mario jumps from a pipe and hits a Goomba between pipes](docs/run_3.webp) | ![Mario clears the pits and lands beside two Goombas](docs/run_4.webp) |
+| Astra had already filled all six slots. Mario held A for 15 frames on the jump from a pipe and hit a Goomba. The shortest game of the six. | Mario cleared both early pits, then landed beside the same pair of Goombas as in Run 1. This was the first game of the three-run benchmark. |
 
-https://github.com/user-attachments/assets/1c29cef7-6218-445a-baaf-e754cbf85dcd
+**One frame mattered.** In an offline replay of Run 3, holding A for 16
+frames instead of 15 turned the collision into a stomp. That was a check
+after the game. The live controller never saw the replay, and it doesn't
+count as another attempt.
+
+### Runs 5 and 6 · Two flags from two empty notebooks
+
+| Run 5 · V3 high · 20.217 s | Run 6 · V3 high · 19.517 s |
+| :--- | :--- |
+| ![Mario clears the staircase and reaches the flag on the first winning run](docs/run_5.webp) | ![Mario jumps from the final stairs toward the flag on the faster run](docs/run_6.webp) |
+| **First flag.** Mario jumped from a standstill against a tall pipe, held A for 12 frames over each early pit and made it through the stretch where Run 2 ended. | **Second flag.** With the notebook empty again, Mario held A for 9 and 8 frames over those pits. He recovered from a missed jump and finished 42 frames faster. |
+
+Replaying the two winning input logs reproduced both finishes at x = 3,161.
+After the initial setup frame, Astra used **only two of the seven choices**
+in both games. It held `right+B` to run and switched to `right+A+B` to jump.
+At x = 1,943, the two runs held A for 30 and 36 frames respectively.
+The same buttons produced very different jumps depending on the timing
+and Mario's speed at takeoff.
+
+## What Astra wrote during one life
+
+Here are three entries from **Run 6**, exactly as they appeared in the
+terminal. They are Astra's working guesses about the game.
+
+**Decision 19 · Slot 5.** Mario had run into a pipe. His x position barely
+changed, but the movement history showed he was climbing.
+
+> From a stationary start against a pipe, holding right+A+B for 16 frames gains 53 px vertically despite zero horizontal progress.
+
+**Decision 21 · Slot 5.** Astra revised the same note at 24 frames and
+again at 32, once it could see where Mario landed.
+
+> From stationary against a tall pipe, holding right+A+B for 32 frames gains 64 px and lands on its rim, advancing 8 px horizontally.
+
+**Decision 60 · Slot 1.** Much later, Mario tried to jump after running
+off a platform. He was already falling. Astra replaced an early estimate
+of running speed with this observation.
+
+> Pressing A after running beyond a platform edge does not initiate a jump. Release A before landing, then press it again once supported.
+
+In that same decision Astra released A for four frames, then pressed it
+again. Mario jumped from the first step. At the next staircase, Astra
+waited for the landing and jumped with about 18 pixels of platform left.
+The log shows how the note and the inputs lined up. It can't tell us
+whether Astra would have made the same recovery with an empty slot.
+
+## Results and cost
+
+| Run | Harness | Peak x | Game seconds | Flag | API calls | Input tokens | Output tokens | Est. USD |
+| ---: | --- | ---: | ---: | :---: | ---: | ---: | ---: | ---: |
+| 1 | V2 low | 1,799 | 10.433 | No | 61 | 159,521 | 4,954 | $1.7491 |
+| 2 | V2 high | 1,957 | 12.333 | No | 71 | 185,930 | 7,981 | $2.1273 |
+| 3 | V3 high | 678 | 3.800 | No | 13 | 36,759 | 2,293 | $0.4499 |
+| 4 | V3 high | — | ≈9.07 | No | — | — | — | — |
+| 5 | V3 high | 3,161 | 20.217 | **Yes** | 103 | 315,592 | 15,778 | $3.7035 |
+| 6 | V3 high | 3,161 | 19.517 | **Yes** | 99 | 307,130 | 15,564 | $3.6125 |
+
+Run 4 has a video and a group result. Its individual log is missing,
+so the approximate time comes from the MP4 and dashes mark unknowns.
+Run 2 used 72 decisions, including one scripted recovery with no API call.
+Input totals include 2,404 cached tokens in each win and zero in the other
+logged runs. Costs are estimates using the [rates in config.py](config.py).
+
+**Runs 4–6** were one benchmark with three independent lives. Two reached
+the flag, median game time was 19.52 seconds and mean estimated cost was
+$2.8910 per life. Only Run 5 exceeded 20 seconds. The faster win is a good
+reason to check `completion_rate` alongside `past_20s_rate`.
+
+**Across all six recordings**, V2 finished 0 of 2 and V3 finished 2 of 4,
+including the standalone Run 3. This is a small sample. V3 also changed the
+prompt, movement history and recovery behavior. Run 1 had a smaller budget.
+To measure memory's effect, the next comparison would hold all of those
+settings fixed and vary only whether the notes return in the next prompt.
 
 ## Try GPT-6.3 Astra
 
-In a Codespace, set `OPENAI_API_KEY` as a Codespaces secret. From the
-repository root, run one attempt with the same low reasoning effort,
-three-screen history and 80-decision limit as the previous v2 default.
+In a Codespace, start here from any folder inside the repository. The tests
+use simulated model replies and make **no paid calls**.
 
 ```bash
-cd Mario_OpenAI
-python openai_play.py
+cd "$(git rev-parse --show-toplevel)/Mario_OpenAI"
+python -m unittest test_benchmark test_episode_memory
 ```
 
-The startup line should show `gpt-6.3-astra`. An existing `OPENAI_MODEL`
-environment variable overrides the default. To check the emulator, SDK
-request format and video output offline, run `python -m unittest test_benchmark test_episode_memory`
-from this directory. The tests simulate model replies.
+For live play, give the repository access to an `OPENAI_API_KEY`
+**Codespaces secret** and restart the Codespace if you just added it.
+Check that the startup line says `gpt-6.3-astra`. An existing
+`OPENAI_MODEL` environment variable overrides the default.
+All play and benchmark commands below make **paid API calls**.
 
-## V3 memory for one life
+### One V3 life
 
-To try one **paid** game from `Mario_OpenAI`, use the same settings as the
-160-decision high-reasoning V2 trial.
+This reproduces the settings of Runs 3–6. Model choices can vary between games.
 
 ```bash
-HARNESS_VERSION=3 OPENAI_REASONING_EFFORT=high OPENAI_MAX_OUTPUT_TOKENS=8000 MAX_DECISIONS=160 python openai_play.py
+HARNESS_VERSION=3 OPENAI_REASONING_EFFORT=high \
+OPENAI_MAX_OUTPUT_TOKENS=8000 MAX_DECISIONS=160 python openai_play.py
 ```
 
-Look for `[v3] one life, empty memory, no scripted recovery`. Watch for
-`[memory 1]` through `[memory 6]` as Astra chooses what to remember.
-Each slot holds up to 180 characters. Astra can leave all six empty,
-replace a note or clear one at any decision. Notes can last until the end
-of the game, even after the original observations leave the recent history.
+Look for `[v3] one life, empty memory, no scripted recovery` and watch for
+`[memory 1]` through `[memory 6]`. Keep the terminal output if you want to
+read the notes later. V3 saves the update count in `summary.json` and
+omits both the note contents and the raw model response from `trace.jsonl`.
 
-Python reports the last 12 executed input segments, including the frame
-count, horizontal and vertical displacement, vertical range and how long
-A has been held or released. These come from the actual inputs and positions.
-Astra gets the same seven buttons/combinations and screenshot history as V2.
-It decides whether to experiment and how to interpret movement. V3 supplies
-no jump strategies, hidden grounded flag, internal velocity or enemy RAM.
+### Repeat the three-game benchmark
 
-V3 stops at the first death, disables response chaining and automatic landing
-waits, and leaves recovery to the model. An invalid plan ends the attempt.
-The update travels with the normal controller response, so reflection adds
-tokens without a second API call. Updates appear in terminal scrollback.
-The runner keeps the notebook in memory, omits it and the raw response from
-the trace, and saves the update count as `memory_updates` in `summary.json`.
-Every new game starts empty. No previous run files are read.
+```bash
+HARNESS_VERSION=3 OPENAI_REASONING_EFFORT=high \
+OPENAI_MAX_OUTPUT_TOKENS=8000 MAX_DECISIONS=160 python benchmark.py --runs 3
+```
 
-For repeated independent V3 games, replace `openai_play.py` in the command
-above with `benchmark.py --runs 3`. To repeat V2, change `HARNESS_VERSION`
-to `2`. Differences between V2 and V3 can reflect changes to the prompt and
-recovery behavior as well as memory.
+Each life starts fresh. Look for `benchmark_*.json` in the current
+directory. The results above used [V3 at 77d2d07](https://github.com/xqzr2000/Mario_Ops/commit/77d2d070553fbd0e38508975fa13455009ecb1f3).
+To repeat Run 2, change `HARNESS_VERSION` to `2` in the **one-life**
+command. For Run 1, run `python openai_play.py` with the defaults
+(V2, low reasoning, 2,000 output tokens and 80 decisions).
+
+## How V3 works
+
+The harness is the Python code between the emulator and the model.
+It measures what happened, asks for a plan and presses the buttons for
+the agreed number of frames. No Mario training run or checkpoint is needed.
+
+```mermaid
+flowchart TD
+    A["Start one life with six empty slots"] --> B["Read screens, position, timer and recent inputs"]
+    B --> C["Astra chooses a plan and an optional note update"]
+    C --> D["Apply the update and cap the plan by risk"]
+    D --> E["Execute inputs and measure movement each frame"]
+    E --> F{"Flag, death or budget limit?"}
+    F -->|No| B
+    F -->|Yes| G["Save the result and discard the notebook"]
+```
+
+**What Astra sees.** The default input includes up to three RGB screens
+in chronological order, sampled six NES frames apart. Each 256 × 240
+screen is enlarged 3× with nearest-neighbor scaling and sent as a PNG.
+The prompt includes coordinates, timer, recent progress, previous plan,
+stuck count and remaining decision budget. Astra gets no enemy RAM,
+internal velocity or hidden signal telling it Mario is on the ground.
+
+**What the harness measures.** [EpisodeMemory](episode_memory.py) keeps
+the last 12 executed input segments. Each records the buttons, frame count,
+horizontal and vertical displacement, and the range of heights relative to
+the start of that segment. It also tracks how long A has been
+held or released across decisions. This lets Astra see the difference
+between a requested 24-frame press and the 10 frames that actually ran.
+
+**What Astra controls.** The [V3 prompt and schema](openai_agent.py)
+offer the same seven `SIMPLE_MOVEMENT` inputs as V2 and the Double DQN.
+They are `NOOP`, `right`, `right+A`, `right+B`, `right+A+B`, `A` and `left`.
+A is jump and B is run. Astra can combine up to four timed segments in
+one response, so it can run to an edge and jump without another API call.
+It chooses when to experiment. There is no fixed ten-second practice phase
+or built-in library of jumps.
+
+**When to look again.** Astra reports a scene assessment and requests
+the next observation. The [runner](openai_play.py) can shorten the plan.
+The default limits include 60 frames at low risk, 10 while airborne and
+8 at critical risk. One NES frame is one emulator step. After reset, one
+`NOOP` step supplies the initial position. The recorder saves every fourth
+frame at 15 FPS, which preserves game speed.
+
+**What survives a decision.** With the plan, Astra can write, revise or
+clear one of six 180-character slots, or leave them alone. Notes cost
+tokens in the same API call. They stay available after the original
+screens and measurements roll out of view. V3 disables response chaining,
+automatic landing waits and V2's scripted recovery. An invalid plan ends
+the attempt. A new life never reads a previous run's files.
 
 ## Compare attempts (V2)
 
-Run these commands from `Mario_OpenAI`. Each command below makes **paid API calls**.
+Use the default V2 harness in `Mario_OpenAI`. Each command makes **paid API calls**.
 Start with one of them. The first repeats the same setup five times.
 
 ```bash
@@ -117,10 +236,11 @@ python benchmark.py --compare --runs 1
 | high-5 | high | 5 | off |
 | high-5-memory | high | 5 | chains of 3 calls |
 
-Only the memory profile enables API response storage in this comparison.
+The V2 `high-5-memory` profile uses API response storage for a short chain.
 Each chain starts fresh after three calls and each game starts with
 empty history. The other profiles still receive game telemetry and
-the previous action plan.
+the previous action plan. V3 uses a separate notebook and does not support
+`--compare`.
 
 If your account still has access to the earlier Astra, this adds an
 identical low-3 baseline for that model. **Five attempts per profile
@@ -141,14 +261,15 @@ ends that profile and the benchmark exits with a nonzero status after
 trying the remaining profiles.
 
 Cost estimates use [Standard short-context pricing](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
-with 30-minute cache writes. The previous model retains its historical
-rates. For other models, set the four `*_USD_PER_MTOK` variables in
+with 30-minute cache writes. The configured Astra 6.3 rates per million tokens are $8 for ordinary
+input, $0.40 for cached input, $10 for cache writes and $40 for output.
+The previous model retains its historical rates. For other models, set the four `*_USD_PER_MTOK` variables in
 `config.py` through the environment or estimates default to zero.
 
 ## Run artifacts
 
-Artifacts land in `runs/run_NNNN/` — gitignored by the repo-root
-`.gitignore`, which ignores `runs/` unanchored and `*.mp4` outright.
+Each attempt writes to a new folder under `runs/`. Git ignores these folders,
+benchmark reports and MP4s.
 
 ```
 runs/run_0001/
@@ -158,57 +279,21 @@ runs/run_0001/
 └─ frames/        sparse annotated PNGs for debugging
 ```
 
-## Credentials
+## Local credentials
 
-`OPENAI_API_KEY` only. In a Codespace, set it as a **Codespaces secret**
-(Settings → Codespaces → repository secrets) — it arrives as an
-environment variable with nothing written to disk. Locally, copy
-`.env.example` to `.env`, which the repo-root `.gitignore` already
-excludes. Load it in Bash with `set -a; source .env; set +a`.
+In a local environment with the emulator and SDK installed, copy
+`.env.example` to `.env`, fill in `OPENAI_API_KEY` and load it in Bash.
+The repository ignores `.env`. Keep it private.
 
-`OPENAI_MODEL` is **not** a secret. It is a plain config default in
-`config.py`, overridable per run, and recorded in `summary.json` so a
-result can be traced back to the model that produced it.
-
-## Design decisions worth knowing
-
-**Sequences, not a single held action.** The model returns up to four
-`(action, frames)` segments executed back-to-back. "Run right, *then*
-jump" is one intention; splitting it across two API calls means the
-second screenshot arrives after the jump point has already gone by. Jump
-timing is the whole ballgame in Mario, so the plan format has to be able
-to express it.
-
-**Frame counts are NES frames.** No `SkipFrame` wrapper here, so one
-`env.step()` is one frame at 60 Hz. 30 frames is half a second. Frames
-are captured every 4th step and encoded at 15 FPS, which is exactly what
-`Mario_AWS/play.py` does and why its video plays at authentic speed.
-Capturing every frame and encoding at 15 would give you a 4× slow-motion
-clip that reads as a broken emulator.
-
-**The emulator is frozen while we think.** nes-py is synchronous.
-Nothing advances between `env.step()` calls, so API latency costs
-wall-clock time and zero game state. This is what makes a
-two-seconds-per-decision agent viable at all — and why the retry logic
-can afford exponential backoff.
-
-**Decision budget.** `MAX_DECISIONS` defaults to 80. The V2 scripted unstick
-maneuver takes a decision without an API call. The model sees its remaining
-budget, so keep this limit fixed when comparing runs.
-
-**gym 0.25.2, not Gymnasium.** `env.reset()` returns the observation
-alone and `env.step()` returns a 4-tuple. Anything written against modern
-Gymnasium will break here. `reset()` also yields no `info`, so the loop
-takes one NOOP frame to get an `x_pos` for the first prompt.
-
-**PNG, not JPEG.** Mario is about 16 px tall at native resolution. JPEG
-ringing smears sprite edges into the sky, and a blurred pixel is the
-difference between a Goomba and a brick.
+```bash
+set -a
+source .env
+set +a
+```
 
 ## Configuration
 
-Every knob is an environment variable with a default in `config.py`.
-The ones you will actually reach for:
+These environment variables override defaults in [config.py](config.py).
 
 | Variable | Default | Why you would change it |
 | --- | --- | --- |
@@ -219,5 +304,22 @@ The ones you will actually reach for:
 | `OPENAI_REASONING_EFFORT` | `low` | Increase to `high` for harder decisions |
 | `OPENAI_MAX_OUTPUT_TOKENS` | `2000` | Includes reasoning tokens. Increase if high effort produces incomplete plans |
 | `MAX_DECISIONS` | `80` | Lower it while debugging |
-| `SCREEN_UPSCALE` | `3` | `1` sends the native 240×256 screen |
+| `SCREEN_UPSCALE` | `3` | `1` sends the native 256×240 screen |
 | `STOP_ON_DEATH` | `1` | `0` continues after a death in standalone play. V3 and benchmarks force `1` |
+
+## Earlier attempts
+
+These are the games I recorded before GPT-6.3 Astra. None of these four
+reached the flag. They are separate from the six runs above.
+
+### GPT-5.6 Sol
+
+https://github.com/user-attachments/assets/28c32b6d-6b47-4971-ad3c-2ac57f646826
+
+https://github.com/user-attachments/assets/625fc5e1-e8ac-4326-933e-b3b53b0b1cb8
+
+### GPT-6 Astra
+
+https://github.com/user-attachments/assets/2f3948de-bfee-4233-84bc-97b97a61d8dc
+
+https://github.com/user-attachments/assets/1c29cef7-6218-445a-baaf-e754cbf85dcd
