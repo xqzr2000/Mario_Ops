@@ -75,8 +75,9 @@ at the repository root. Codespaces opens in `Mario_AWS` by default.
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/xqzr2000/Mario_Ops/blob/main/Mario_Colab/Mario_Colab.ipynb)
 
-Follow the notebook from top to bottom. The [Colab folder](Mario_Colab/)
-also contains the trained checkpoint.
+Follow the notebook from top to bottom. To skip the grind, download my
+[trained checkpoint](https://github.com/xqzr2000/Mario_Ops/releases/tag/colab-ddqn-v1)
+and follow the [Colab guide](Mario_Colab/README.md#use-my-trained-checkpoint).
 
 ### Test training in Codespaces
 
