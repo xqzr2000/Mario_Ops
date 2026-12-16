@@ -1,4 +1,4 @@
-"""GPT-6 Astra policy for Mario_OpenAI v2.
+"""Astra policy for Mario_OpenAI v2.
 
 Key differences from v1:
   * receives a temporal packet of screens rather than one still image;
@@ -13,15 +13,14 @@ from __future__ import annotations
 import base64
 import json
 import time
-from typing import Iterable
+from collections.abc import Iterable
 
 import cv2
 import numpy as np
 from gym_super_mario_bros.actions import SIMPLE_MOVEMENT
-from openai import OpenAI
+from openai import APIStatusError, OpenAI
 
 import config
-
 
 ACTION_NAMES = ["+".join(combo) for combo in SIMPLE_MOVEMENT]
 N_ACTIONS = len(SIMPLE_MOVEMENT)
@@ -328,7 +327,15 @@ class OpenAIMarioAgent:
             except Exception as exc:  # SDK exposes several transient subclasses
                 self.failed_calls += 1
                 self.api_seconds += time.time() - t0
+                if (
+                    isinstance(exc, APIStatusError)
+                    and 400 <= exc.status_code < 500
+                    and exc.status_code not in (408, 409, 429)
+                ):
+                    raise
                 last_err = exc
+                if attempt + 1 == config.OPENAI_MAX_RETRIES:
+                    break
                 backoff = 2**attempt
                 print(
                     f"  [api] attempt {attempt + 1}/{config.OPENAI_MAX_RETRIES} "

@@ -1,7 +1,7 @@
 """Run the Mario_OpenAI harness repeatedly and aggregate noisy outcomes.
 
 Example:
-    python benchmark.py --runs 5 --model gpt-6-astra --max-decisions 80
+    python benchmark.py --compare --runs 5 --baseline-model gpt-6-astra
 """
 
 from __future__ import annotations
@@ -15,7 +15,9 @@ import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+from typing import NamedTuple
 
+import config
 
 SUMMARY_RE = re.compile(r"Summary saved to:\s*(.+summary\.json)")
 
@@ -34,73 +36,70 @@ def percentile(values: list[float], p: float) -> float:
 
 
 def run_once(env: dict[str, str]) -> dict:
-    proc = subprocess.run(
-        [sys.executable, "openai_play.py"],
+    summary_path = None
+    with subprocess.Popen(
+        [sys.executable, "-u", str(Path(__file__).with_name("openai_play.py"))],
+        stdout=subprocess.PIPE,
         text=True,
-        capture_output=True,
         env=env,
-    )
-    print(proc.stdout, end="")
-    if proc.stderr:
-        print(proc.stderr, file=sys.stderr, end="")
-    if proc.returncode != 0:
-        raise RuntimeError(f"openai_play.py exited with status {proc.returncode}")
-
-    match = SUMMARY_RE.search(proc.stdout)
-    if not match:
+    ) as proc:
+        for line in proc.stdout:
+            print(line, end="", flush=True)
+            match = SUMMARY_RE.match(line)
+            if match:
+                summary_path = Path(match.group(1).strip())
+        if proc.wait():
+            raise RuntimeError(f"openai_play.py exited with status {proc.returncode}")
+    if not summary_path:
         raise RuntimeError("could not find summary.json path in openai_play.py output")
 
-    summary_path = Path(match.group(1).strip())
     with open(summary_path, "r", encoding="utf-8") as f:
         data = json.load(f)
     data["summary_path"] = str(summary_path)
     return data
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--runs", type=int, default=5)
-    parser.add_argument("--model", default="gpt-6-astra")
-    parser.add_argument("--max-decisions", type=int, default=80)
-    parser.add_argument("--reasoning-effort", default="low")
-    parser.add_argument("--stateful-turns", type=int, default=0)
-    parser.add_argument("--output", default=None)
-    args = parser.parse_args()
+class Profile(NamedTuple):
+    label: str
+    model: str
+    effort: str
+    frames: int
+    turns: int
 
-    if args.runs < 1:
-        parser.error("--runs must be >= 1")
 
-    env = os.environ.copy()
-    env["OPENAI_MODEL"] = args.model
-    env["MAX_DECISIONS"] = str(args.max_decisions)
-    env["OPENAI_REASONING_EFFORT"] = args.reasoning_effort
-    env["STATEFUL_TURNS"] = str(args.stateful_turns)
+def comparison_profiles(model: str, baseline: str | None) -> list[Profile]:
+    profiles = [
+        Profile("low-3", model, "low", 3, 0),
+        Profile("high-3", model, "high", 3, 0),
+        Profile("high-5", model, "high", 5, 0),
+        Profile("high-5-memory", model, "high", 5, 3),
+    ]
+    if baseline:
+        profiles.insert(0, Profile("baseline", baseline, "low", 3, 0))
+    return profiles
 
-    rows: list[dict] = []
-    for i in range(1, args.runs + 1):
-        print(f"\n========== benchmark run {i}/{args.runs} ==========")
-        try:
-            rows.append(run_once(env))
-        except Exception as exc:  # keep remaining repetitions useful
-            print(f"[benchmark] run {i} failed: {exc}", file=sys.stderr)
 
-    if not rows:
-        raise SystemExit("all benchmark runs failed")
-
+def aggregate_runs(rows: list[dict], profile: Profile, runs: int, budget: int) -> dict:
     xs = [float(r["final_x_position"]) for r in rows]
     calls = [float(r["api_calls"]) for r in rows]
     costs = [float(r.get("estimated_cost_usd", 0.0)) for r in rows]
     px_per_call = [x / c if c else 0.0 for x, c in zip(xs, calls)]
     flags = sum(bool(r["flag_get"]) for r in rows)
 
-    aggregate = {
+    return {
         "created_at": datetime.now().isoformat(),
-        "requested_runs": args.runs,
+        "requested_runs": runs,
         "successful_runs": len(rows),
-        "model": args.model,
-        "max_decisions": args.max_decisions,
-        "reasoning_effort": args.reasoning_effort,
-        "stateful_turns": args.stateful_turns,
+        "model": profile.model,
+        "max_decisions": budget,
+        "reasoning_effort": profile.effort,
+        "stateful_turns": profile.turns,
+        "profile": profile.label,
+        "temporal_frames": profile.frames,
+        "best_x": max(r["max_x_position"] for r in rows),
+        "median_peak_x": statistics.median(r["max_x_position"] for r in rows),
+        "median_game_seconds": statistics.median(r["game_seconds"] for r in rows),
+        "past_20s_rate": sum(r["nes_frames"] > 20 * 60 for r in rows) / len(rows),
         "completion_rate": flags / len(rows),
         "final_x": {
             "min": min(xs),
@@ -117,23 +116,97 @@ def main() -> None:
         "runs": rows,
     }
 
-    output = Path(args.output) if args.output else Path(
-        f"benchmark_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-    )
-    with open(output, "w", encoding="utf-8") as f:
-        json.dump(aggregate, f, indent=2)
 
-    print("\n========== aggregate ==========")
-    print(f"completion_rate: {aggregate['completion_rate']:.1%}")
-    print(
-        "final_x: "
-        f"p25={aggregate['final_x']['p25']:.0f} "
-        f"median={aggregate['final_x']['median']:.0f} "
-        f"p75={aggregate['final_x']['p75']:.0f}"
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--runs", type=int, default=5, help="attempts per profile")
+    parser.add_argument("--model", default=config.OPENAI_MODEL)
+    parser.add_argument("--max-decisions", type=int, default=config.MAX_DECISIONS)
+    parser.add_argument("--reasoning-effort")
+    parser.add_argument("--stateful-turns", type=int)
+    parser.add_argument("--compare", action="store_true", help="run four fixed profiles")
+    parser.add_argument("--baseline-model", help="add a reference model to --compare")
+    parser.add_argument("--output")
+    args = parser.parse_args()
+
+    if args.runs < 1 or args.max_decisions < 1:
+        parser.error("runs and max-decisions must be positive")
+    if args.compare:
+        if args.reasoning_effort is not None or args.stateful_turns is not None:
+            parser.error("--compare fixes reasoning effort and stateful turns")
+        profiles = comparison_profiles(args.model, args.baseline_model)
+    else:
+        if args.baseline_model:
+            parser.error("--baseline-model requires --compare")
+        profiles = [
+            Profile(
+                "single",
+                args.model,
+                config.OPENAI_REASONING_EFFORT
+                if args.reasoning_effort is None
+                else args.reasoning_effort,
+                config.TEMPORAL_FRAMES,
+                config.STATEFUL_TURNS if args.stateful_turns is None else args.stateful_turns,
+            )
+        ]
+    if not os.environ.get("OPENAI_API_KEY"):
+        parser.error("set OPENAI_API_KEY before benchmarking")
+
+    output = (
+        Path(args.output)
+        if args.output
+        else Path(f"benchmark_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
     )
-    print(f"mean px/api_call: {aggregate['px_per_api_call_mean']:.1f}")
-    print(f"mean estimated cost: ${aggregate['estimated_cost_usd_mean']:.4f}")
-    print(f"saved: {output}")
+    results = []
+    failed = False
+    for profile in profiles:
+        env = dict(
+            os.environ,
+            OPENAI_MODEL=profile.model,
+            STOP_ON_DEATH="1",
+            MAX_DECISIONS=str(args.max_decisions),
+            OPENAI_REASONING_EFFORT=profile.effort,
+            TEMPORAL_FRAMES=str(profile.frames),
+            STATEFUL_TURNS=str(profile.turns),
+        )
+        rows = []
+        for i in range(1, args.runs + 1):
+            print(f"\n=== {profile.label} / {profile.model} / {i} of {args.runs} ===")
+            try:
+                rows.append(run_once(env))
+            except RuntimeError as exc:
+                failed = True
+                print(
+                    f"[benchmark] {exc}, skipping remaining attempts for this profile",
+                    file=sys.stderr,
+                )
+                break
+
+        if rows:
+            result = aggregate_runs(rows, profile, args.runs, args.max_decisions)
+            results.append(result)
+            print(
+                f"{profile.label}: peak x median {result['median_peak_x']:.0f}, "
+                f"best {result['best_x']}, median {result['median_game_seconds']:.2f}s, "
+                f"past 20s {result['past_20s_rate']:.0%}, "
+                f"flags {result['completion_rate']:.0%}, "
+                f"mean cost ${result['estimated_cost_usd_mean']:.4f}"
+            )
+        elif args.compare:
+            results.append(
+                {
+                    "profile": profile.label,
+                    "model": profile.model,
+                    "requested_runs": args.runs,
+                    "successful_runs": 0,
+                }
+            )
+        if results:
+            report = {"profiles": results} if args.compare else results[0]
+            output.write_text(json.dumps(report, indent=2), encoding="utf-8")
+            print(f"saved: {output}")
+    if failed:
+        raise SystemExit("benchmark incomplete, check failed runs above")
 
 
 if __name__ == "__main__":

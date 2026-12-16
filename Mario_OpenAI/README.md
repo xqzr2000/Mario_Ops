@@ -10,7 +10,7 @@ means the same thing for both agents.
 ```
 NES emulator
     │
-    ▼  240x256 RGB screen (env.unwrapped.screen)
+    ▼  up to 3 recent RGB screens (env.unwrapped.screen)
     │
     ├──────────────► captured every 4th frame → run.mp4
     │
@@ -19,7 +19,7 @@ OpenAI vision model  +  telemetry (x, y, timer, Δx, stuck counter)
     │
     ▼  {"plan": [{"action": 3, "frames": 30}, {"action": 4, "frames": 24}]}
     │
-    ▼  executed frame by frame, no further API calls
+    ▼  execute until the next observation or risk limit
 NES emulator
     │
     └──── repeat
@@ -43,31 +43,74 @@ https://github.com/user-attachments/assets/2f3948de-bfee-4233-84bc-97b97a61d8dc
 
 https://github.com/user-attachments/assets/1c29cef7-6218-445a-baaf-e754cbf85dcd
 
-## Run it
+## Try GPT-6.3 Astra
+
+In a Codespace, set `OPENAI_API_KEY` as a Codespaces secret. From the
+repository root, run one attempt with the same low reasoning effort,
+three-screen history and 80-decision limit as the previous v2 default.
 
 ```bash
 cd Mario_OpenAI
 python openai_play.py
 ```
 
-Expected output:
+The startup line should show `gpt-6.3-astra`. An existing `OPENAI_MODEL`
+environment variable overrides the default. To check the emulator, SDK
+request format and video output offline, run `python -m unittest test_benchmark`
+from this directory. The tests simulate model replies.
 
+## Compare attempts
+
+Run these commands from `Mario_OpenAI`. Each command below makes **paid API calls**.
+Start with one of them. The first repeats the same setup five times.
+
+```bash
+python benchmark.py --runs 5
 ```
-[openai] model: gpt-5.6 (api style: responses)
-[openai] starting SuperMarioBros-1-1-v0
-[openai] budget: 60 decisions, 9000 frames
 
-decision 001 | x=40 t=400 stuck=0
-  model -> right+B x30 -> right+A+B x22
-  note: clear ground ahead, goomba approaching, jump it
-decision 002 | x=173 t=397 stuck=0
-  ...
+The comparison runs four profiles with one attempt each. It stops each
+attempt at the first death, flag or budget limit.
 
-flag_get: False
-final_x: 1843
-api_calls: 41 (58201 in / 3104 out tokens)
-stopped because: died
+```bash
+python benchmark.py --compare --runs 1
 ```
+
+| Profile | Reasoning | Screens | Response history |
+| --- | --- | ---: | --- |
+| low-3 | low | 3 | off |
+| high-3 | high | 3 | off |
+| high-5 | high | 5 | off |
+| high-5-memory | high | 5 | chains of 3 calls |
+
+Only the memory profile enables API response storage in this comparison.
+Each chain starts fresh after three calls and each game starts with
+empty history. The other profiles still receive game telemetry and
+the previous action plan.
+
+If your account still has access to the earlier Astra, this adds an
+identical low-3 baseline for that model. **Five attempts per profile
+means 25 games and up to 2,000 decisions** at the default limit.
+Retries and token usage affect the bill.
+
+```bash
+python benchmark.py --compare --baseline-model gpt-6-astra --runs 5
+```
+
+Compare `median_peak_x`, `best_x`, `past_20s_rate` and `completion_rate`
+in `benchmark_*.json`. Peak x includes every emulated step, even if Mario
+backs up before he dies. Passing 20 seconds means more than 1,200 NES
+frames at 60 Hz. API wait time contributes zero frames. Check
+`stop_reason` for budget limits and `successful_runs` for missing trials.
+Rates and estimated costs cover completed trials only. A failed attempt
+ends that profile and the benchmark exits with a nonzero status after
+trying the remaining profiles.
+
+Cost estimates use [Standard short-context pricing](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
+with 30-minute cache writes. The previous model retains its historical
+rates. For other models, set the four `*_USD_PER_MTOK` variables in
+`config.py` through the environment or estimates default to zero.
+
+## Run artifacts
 
 Artifacts land in `runs/run_NNNN/` — gitignored by the repo-root
 `.gitignore`, which ignores `runs/` unanchored and `*.mp4` outright.
@@ -75,7 +118,7 @@ Artifacts land in `runs/run_NNNN/` — gitignored by the repo-root
 ```
 runs/run_0001/
 ├─ run.mp4        H.264 / yuv420p, plays in a browser
-├─ summary.json   model, cost, decisions, final_x, flag_get
+├─ summary.json   model, cost, decisions, peak and final x, game seconds, flag
 ├─ trace.jsonl    every prompt and reply, one per line
 └─ frames/        sparse annotated PNGs for debugging
 ```
@@ -86,7 +129,7 @@ runs/run_0001/
 (Settings → Codespaces → repository secrets) — it arrives as an
 environment variable with nothing written to disk. Locally, copy
 `.env.example` to `.env`, which the repo-root `.gitignore` already
-excludes.
+excludes. Load it in Bash with `set -a; source .env; set +a`.
 
 `OPENAI_MODEL` is **not** a secret. It is a plain config default in
 `config.py`, overridable per run, and recorded in `summary.json` so a
@@ -114,13 +157,9 @@ wall-clock time and zero game state. This is what makes a
 two-seconds-per-decision agent viable at all — and why the retry logic
 can afford exponential backoff.
 
-**There is a hard spend ceiling.** `MAX_DECISIONS` (default 60) is the
-most important constant in `config.py`. Every decision is a billed call,
-and a model stuck against a pipe will pay to look at that same pipe until
-the 400-unit level timer expires. There is also a scripted unstick
-(`STUCK_FALLBACK_AFTER`) that fires without an API call, because a
-screenshot of a pipe looks identical every time and tends to produce an
-identical — and identically wrong — answer.
+**Decision budget.** `MAX_DECISIONS` defaults to 80. The scripted unstick
+maneuver takes a decision without an API call. The model sees its remaining
+budget, so keep this limit fixed when comparing runs.
 
 **gym 0.25.2, not Gymnasium.** `env.reset()` returns the observation
 alone and `env.step()` returns a 4-tuple. Anything written against modern
@@ -138,21 +177,11 @@ The ones you will actually reach for:
 
 | Variable | Default | Why you would change it |
 | --- | --- | --- |
-| `OPENAI_MODEL` | `gpt-5.6` | Verify against OpenAI's current model list before the first run |
-| `OPENAI_API_STYLE` | `responses` | Set to `chat` if your SDK lacks `client.responses` |
-| `OPENAI_REASONING_EFFORT` | `low` | Set to `""` for models that reject the parameter |
-| `MAX_DECISIONS` | `60` | Lower it while you are debugging the prompt |
+| `OPENAI_MODEL` | `gpt-6.3-astra` | Select a model with vision and structured outputs |
+| `TEMPORAL_FRAMES` | `3` | Number of recent screens available to the model |
+| `STATEFUL_TURNS` | `0` | Enable short response chains, e.g. `3` |
+| `OPENAI_REASONING_EFFORT` | `low` | Increase to `high` for harder decisions |
+| `OPENAI_MAX_OUTPUT_TOKENS` | `2000` | Includes reasoning tokens. Increase if high effort produces incomplete plans |
+| `MAX_DECISIONS` | `80` | Lower it while debugging |
 | `SCREEN_UPSCALE` | `3` | `1` sends the native 240×256 screen |
-| `STOP_ON_DEATH` | `1` | `0` keeps playing after a death, on the same budget |
-
-## What to expect
-
-Probably not a flag run. A vision model reading one still frame every
-~1.5 s of game time has no frame-accurate control, and Mario punishes
-imprecise jumps. Getting past the first pipes is a real result; clearing
-1-1 would be a surprising one. Judge it on `final_x` per API call, not on
-`flag_get`.
-
-The most likely single improvement, if you want to push it: feed two
-frames (now and ~15 frames ago) instead of one, so the model can see
-velocity directly instead of inferring it from the `Δx` telemetry line.
+| `STOP_ON_DEATH` | `1` | `0` continues after a death in standalone play. Benchmarks force `1` |

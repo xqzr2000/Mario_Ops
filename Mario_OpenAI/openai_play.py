@@ -1,6 +1,6 @@
 """Mario_OpenAI v2 entry point.
 
-NES -> temporal RGB observations -> GPT-6 Astra -> short structured controller
+NES -> temporal RGB observations -> Astra -> short structured controller
 plan -> adaptive execution -> MP4 + trace + summary.
 
 The environment intentionally remains raw gym 0.25.2 / nes-py. One env.step()
@@ -18,15 +18,14 @@ from pathlib import Path
 
 import gym
 import gym_super_mario_bros
+from gym_super_mario_bros.actions import SIMPLE_MOVEMENT
 from nes_py.wrappers import JoypadSpace
 
+import config
+from openai_agent import ACTION_NAMES, OpenAIMarioAgent, describe_plan
+from video_utils import encode_video, next_run_dir, write_highlights
+
 gym.logger.set_level(gym.logger.ERROR)
-
-from gym_super_mario_bros.actions import SIMPLE_MOVEMENT  # noqa: E402
-
-import config  # noqa: E402
-from openai_agent import ACTION_NAMES, OpenAIMarioAgent, describe_plan  # noqa: E402
-from video_utils import encode_video, next_run_dir, write_highlights  # noqa: E402
 
 
 class TemporalObservationBuffer:
@@ -64,6 +63,7 @@ def build_raw_env():
 
 def after_step(env, action, frames_rgb, meta, ctx, label_suffix=""):
     """Common accounting after each real NES frame."""
+    ctx["max_x"] = max(ctx["max_x"], int(ctx["info"].get("x_pos", 0)))
     ctx["observer"].record(ctx["frame"], env.unwrapped.screen)
 
     if ctx["frame"] % config.CAPTURE_EVERY_N_FRAMES == 0:
@@ -155,6 +155,7 @@ def main() -> None:
     trace = []
     decision_log = []
     prev_x = int(info.get("x_pos", 0))
+    ctx["max_x"] = prev_x
     prev_plan_str = None
     prev_frames = 0
     landing_frames = 0
@@ -360,6 +361,12 @@ def main() -> None:
         "estimated_cost_usd": round(agent.estimated_cost_usd, 6),
         "api_seconds": round(agent.api_seconds, 2),
         "nes_frames": ctx["frame"],
+        "game_seconds": round(ctx["frame"] / 60, 3),
+        "max_x_position": ctx["max_x"],
+        "max_decisions": config.MAX_DECISIONS,
+        "max_frames": config.MAX_FRAMES,
+        "max_output_tokens": config.OPENAI_MAX_OUTPUT_TOKENS,
+        "stop_on_death": config.STOP_ON_DEATH,
         "land_before_deciding": config.LAND_BEFORE_DECIDING,
         "landings": landings,
         "landing_frames": landing_frames,
@@ -380,12 +387,12 @@ def main() -> None:
 
     if config.SAVE_TRACE and trace:
         with open(run_dir / "trace.jsonl", "w", encoding="utf-8") as f:
-            for row in trace:
-                f.write(json.dumps(row) + "\n")
+            f.writelines(json.dumps(row) + "\n" for row in trace)
         print(f"Trace saved to: {run_dir / 'trace.jsonl'}")
 
     print(f"\nflag_get: {flag}")
     print(f"final_x: {final_x}")
+    print(f"peak_x: {ctx['max_x']} | game time: {summary['game_seconds']:.3f}s")
     print(
         f"api_calls: {agent.api_calls} "
         f"({agent.input_tokens} in / {agent.output_tokens} out; "

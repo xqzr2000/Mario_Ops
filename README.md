@@ -60,7 +60,7 @@ python train.py
 ### 4. Let OpenAI Play Mario
 
 - Start GitHub Codespaces normally, `Mario_Ops.code-workspace` will take care of you.
-- Follow the steps in this [README](https://github.com/xqzr2000/Mario_Ops/blob/main/Mario_OpenAI/README.md) (*I’m still working on making this README foolproof, but everything is ready to go.*)
+- Set `OPENAI_API_KEY` as a Codespaces secret, then [try GPT-6.3 Astra or compare runs](Mario_OpenAI/README.md#try-gpt-63-astra).
 
 
 *The `.devcontainer/devcontainer.json` file automatically builds and configures the entire development environment, including AWS CLI, based on `Dockerfile.develop`.* 

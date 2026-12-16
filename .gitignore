@@ -62,3 +62,6 @@ runs/
 
 # Local system files
 .DS_Store
+
+# Local OpenAI benchmark reports
+/Mario_OpenAI/benchmark_*.json

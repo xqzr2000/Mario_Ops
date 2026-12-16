@@ -4,7 +4,7 @@
 #
 # Answers ONE question: is MAX_DECISIONS a behavioural lever?
 #
-# Six runs at gpt-6-astra, identical except for the decision budget --
+# Six runs at gpt-6.3-astra, identical except for the decision budget --
 # which the model SEES, because build_telemetry sends
 # "decisions_remaining". At 15 the previous model used nearly its whole
 # budget and reached 833-1524. At 40 it used a quarter of the budget and
@@ -22,7 +22,7 @@
 # ---------------------------------------------------------------------------
 set -uo pipefail   # NOT -e: one failed run should not abandon the batch
 
-MODEL="${OPENAI_MODEL:-gpt-6-astra}"
+MODEL="${OPENAI_MODEL:-gpt-6.3-astra}"
 REPS="${REPS:-3}"
 RESULTS="astra_budget_$(date +%H%M%S).tsv"
 
