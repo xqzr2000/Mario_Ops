@@ -28,6 +28,7 @@ venv/
 # the exported files.
 *.ipynb
 !mario_aws_para4.ipynb
+!Mario_Colab/Mario_Colab.ipynb
 .ipynb_checkpoints/
 
 # Media and archives.
