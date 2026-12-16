@@ -1,4 +1,4 @@
-"""Configuration for the Mario_OpenAI v2 vision-control harness.
+"""Configuration for the Mario_OpenAI v2 and v3 vision-control harnesses.
 
 The v2 harness keeps the raw NES environment and 7-action SIMPLE_MOVEMENT
 space, but gives the vision model a short temporal window and interrupts long
@@ -9,6 +9,10 @@ can be compared without editing source.
 """
 
 import os
+
+HARNESS_VERSION = int(os.environ.get("HARNESS_VERSION", "2"))
+if HARNESS_VERSION not in (2, 3):
+    raise ValueError("HARNESS_VERSION must be 2 or 3")
 
 # -------------------------------------------------------------------- game
 ENV_NAME = os.environ.get("MARIO_ENV_NAME", "SuperMarioBros-1-1-v0")
@@ -23,7 +27,7 @@ OPENAI_MAX_RETRIES = int(os.environ.get("OPENAI_MAX_RETRIES", "4"))
 OPENAI_TIMEOUT_S = float(os.environ.get("OPENAI_TIMEOUT_S", "60.0"))
 
 # A stable cache key helps reuse the large, identical instruction/schema prefix.
-PROMPT_CACHE_KEY = os.environ.get("PROMPT_CACHE_KEY", "mario-openai-v2")
+PROMPT_CACHE_KEY = os.environ.get("PROMPT_CACHE_KEY", f"mario-openai-v{HARNESS_VERSION}")
 PROMPT_CACHE_TTL = os.environ.get("PROMPT_CACHE_TTL", "30m")
 
 # Optional server-side continuation. 0 = stateless (recommended baseline).
@@ -83,6 +87,12 @@ LAND_STABLE_FRAMES = int(os.environ.get("LAND_STABLE_FRAMES", "6"))
 LAND_HOLD_ACTION = int(os.environ.get("LAND_HOLD_ACTION", "0"))  # NOOP by default
 LAND_DEBUG_Y = os.environ.get("LAND_DEBUG_Y", "0") == "1"
 
+
+# V3 always runs one independent life with only model-selected inputs.
+if HARNESS_VERSION == 3:
+    STATEFUL_TURNS = 0
+    STOP_ON_DEATH = True
+    LAND_BEFORE_DECIDING = False
 
 # ------------------------------------------------------------------- output
 RUNS_DIR = os.environ.get("RUNS_DIR", "runs")

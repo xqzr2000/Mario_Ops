@@ -95,6 +95,7 @@ def aggregate_runs(rows: list[dict], profile: Profile, runs: int, budget: int) -
         "reasoning_effort": profile.effort,
         "stateful_turns": profile.turns,
         "profile": profile.label,
+        "harness_version": config.HARNESS_VERSION,
         "temporal_frames": profile.frames,
         "best_x": max(r["max_x_position"] for r in rows),
         "median_peak_x": statistics.median(r["max_x_position"] for r in rows),
@@ -131,6 +132,8 @@ def main() -> None:
 
     if args.runs < 1 or args.max_decisions < 1:
         parser.error("runs and max-decisions must be positive")
+    if config.HARNESS_VERSION == 3 and (args.compare or args.stateful_turns):
+        parser.error("v3 uses per-life memory. --compare and response chains require v2.")
     if args.compare:
         if args.reasoning_effort is not None or args.stateful_turns is not None:
             parser.error("--compare fixes reasoning effort and stateful turns")
@@ -196,6 +199,7 @@ def main() -> None:
             results.append(
                 {
                     "profile": profile.label,
+                    "harness_version": config.HARNESS_VERSION,
                     "model": profile.model,
                     "requested_runs": args.runs,
                     "successful_runs": 0,

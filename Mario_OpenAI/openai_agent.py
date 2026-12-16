@@ -1,4 +1,4 @@
-"""Astra policy for Mario_OpenAI v2.
+"""Astra policy for Mario_OpenAI v2 and v3.
 
 Key differences from v1:
   * receives a temporal packet of screens rather than one still image;
@@ -21,6 +21,7 @@ from gym_super_mario_bros.actions import SIMPLE_MOVEMENT
 from openai import APIStatusError, OpenAI
 
 import config
+from episode_memory import NOTE_CHARS, SLOTS, UPDATE_SCHEMA, EpisodeMemory
 
 ACTION_NAMES = ["+".join(combo) for combo in SIMPLE_MOVEMENT]
 N_ACTIONS = len(SIMPLE_MOVEMENT)
@@ -117,6 +118,33 @@ DECISION_SCHEMA = {
 }
 
 
+V3_PROMPT = f"""You control Mario in World 1-1. Reach the flag without dying.
+The game runs at 60 frames per second and pauses while you answer.
+Images are ordered oldest to newest. Assess the scene in the newest one.
+Choose only from these controller inputs:
+{ACTION_MENU}
+A is jump and B is run. Choose the timing and duration of your inputs.
+Return a short plan with up to {config.MAX_SEGMENTS_PER_PLAN} segments, each
+1 to {config.MAX_FRAMES_PER_SEGMENT} frames. Set reobserve_after to the number
+of frames until you want fresh images. Risk can shorten execution. Use the
+executed input history to judge what happened, including interrupted plans.
+
+Learn how different inputs affect motion and landing from evidence this life.
+You decide when to experiment, how to recover, and which lessons to apply.
+Treat your notes as hypotheses. Revise them when observations disagree.
+Return memory_update=null unless you learned something useful from completed
+actions. To write or revise one note, give a slot from 1 to {SLOTS} and text
+up to {NOTE_CHARS} characters. Empty text clears that slot. Notes last this
+life only. Keep the separate note field about the current decision.
+"""
+
+V3_SCHEMA = {
+    **DECISION_SCHEMA,
+    "properties": {**DECISION_SCHEMA["properties"], "memory_update": UPDATE_SCHEMA},
+    "required": [*DECISION_SCHEMA["required"], "memory_update"],
+}
+
+
 class PlanError(RuntimeError):
     """The model returned an unusable decision despite the output schema."""
 
@@ -147,6 +175,7 @@ class OpenAIMarioAgent:
     def __init__(self) -> None:
         self.client = OpenAI(timeout=config.OPENAI_TIMEOUT_S, max_retries=0)
         self.model = config.OPENAI_MODEL
+        self.memory = EpisodeMemory() if config.HARNESS_VERSION == 3 else None
 
         self.api_calls = 0
         self.failed_calls = 0
@@ -292,7 +321,7 @@ class OpenAIMarioAgent:
             try:
                 kwargs = {
                     "model": self.model,
-                    "instructions": SYSTEM_PROMPT,
+                    "instructions": V3_PROMPT if self.memory else SYSTEM_PROMPT,
                     "input": input_items,
                     "max_output_tokens": config.OPENAI_MAX_OUTPUT_TOKENS,
                     "text": {
@@ -300,7 +329,7 @@ class OpenAIMarioAgent:
                             "type": "json_schema",
                             "name": "mario_decision",
                             "strict": True,
-                            "schema": DECISION_SCHEMA,
+                            "schema": V3_SCHEMA if self.memory else DECISION_SCHEMA,
                         }
                     },
                     "prompt_cache_key": config.PROMPT_CACHE_KEY,
@@ -358,6 +387,8 @@ class OpenAIMarioAgent:
         except json.JSONDecodeError as exc:
             raise PlanError(f"invalid structured JSON: {exc}") from exc
 
+        if not isinstance(obj, dict):
+            raise PlanError("expected a decision object")
         raw_plan = obj.get("plan")
         if not isinstance(raw_plan, list) or not raw_plan:
             raise PlanError("missing plan")
@@ -410,7 +441,10 @@ class OpenAIMarioAgent:
         state: dict,
     ) -> dict:
         telemetry = self.build_telemetry(state, observations)
-        input_items = self._build_input(telemetry, observations)
+        prompt = telemetry
+        if self.memory:
+            prompt += "\n" + self.memory.context()
+        input_items = self._build_input(prompt, observations)
         response = self._call(input_items)
         raw = response.output_text
 
@@ -423,6 +457,10 @@ class OpenAIMarioAgent:
                 raise PlanError("adaptive horizon removed the whole plan")
 
             scene = obj["scene"]
+            if self.memory:
+                self.memory.update(obj.get("memory_update"))
+                # Keep the notebook out of saved traces and summaries.
+                raw = None
             return {
                 "plan": executable_plan,
                 "proposed_plan": proposed_plan,
@@ -436,6 +474,8 @@ class OpenAIMarioAgent:
                 "response_id": getattr(response, "id", None),
             }
         except (PlanError, KeyError, TypeError, ValueError) as exc:
+            if self.memory:
+                raise PlanError(f"v3 stopped without a scripted action: {exc}") from exc
             # Do not pay for a second repair call. Reobserve quickly instead.
             print(f"  [plan] {exc} -- fallback right+B x8", flush=True)
             return {

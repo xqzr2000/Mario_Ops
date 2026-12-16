@@ -56,10 +56,45 @@ python openai_play.py
 
 The startup line should show `gpt-6.3-astra`. An existing `OPENAI_MODEL`
 environment variable overrides the default. To check the emulator, SDK
-request format and video output offline, run `python -m unittest test_benchmark`
+request format and video output offline, run `python -m unittest test_benchmark test_episode_memory`
 from this directory. The tests simulate model replies.
 
-## Compare attempts
+## V3 memory for one life
+
+To try one **paid** game from `Mario_OpenAI`, use the same settings as the
+160-decision high-reasoning V2 trial.
+
+```bash
+HARNESS_VERSION=3 OPENAI_REASONING_EFFORT=high OPENAI_MAX_OUTPUT_TOKENS=8000 MAX_DECISIONS=160 python openai_play.py
+```
+
+Look for `[v3] one life, empty memory, no scripted recovery`. Watch for
+`[memory 1]` through `[memory 6]` as Astra chooses what to remember.
+Each slot holds up to 180 characters. Astra can leave all six empty,
+replace a note or clear one at any decision. Notes can last until the end
+of the game, even after the original observations leave the recent history.
+
+Python reports the last 12 executed input segments, including the frame
+count, horizontal and vertical displacement, vertical range and how long
+A has been held or released. These come from the actual inputs and positions.
+Astra gets the same seven buttons/combinations and screenshot history as V2.
+It decides whether to experiment and how to interpret movement. V3 supplies
+no jump strategies, hidden grounded flag, internal velocity or enemy RAM.
+
+V3 stops at the first death, disables response chaining and automatic landing
+waits, and leaves recovery to the model. An invalid plan ends the attempt.
+The update travels with the normal controller response, so reflection adds
+tokens without a second API call. Updates appear in terminal scrollback.
+The runner keeps the notebook in memory, omits it and the raw response from
+the trace, and saves the update count as `memory_updates` in `summary.json`.
+Every new game starts empty. No previous run files are read.
+
+For repeated independent V3 games, replace `openai_play.py` in the command
+above with `benchmark.py --runs 3`. To repeat V2, change `HARNESS_VERSION`
+to `2`. Differences between V2 and V3 can reflect changes to the prompt and
+recovery behavior as well as memory.
+
+## Compare attempts (V2)
 
 Run these commands from `Mario_OpenAI`. Each command below makes **paid API calls**.
 Start with one of them. The first repeats the same setup five times.
@@ -119,7 +154,7 @@ Artifacts land in `runs/run_NNNN/` — gitignored by the repo-root
 runs/run_0001/
 ├─ run.mp4        H.264 / yuv420p, plays in a browser
 ├─ summary.json   model, cost, decisions, peak and final x, game seconds, flag
-├─ trace.jsonl    every prompt and reply, one per line
+├─ trace.jsonl    per-decision telemetry and plans, plus raw replies in V2
 └─ frames/        sparse annotated PNGs for debugging
 ```
 
@@ -157,7 +192,7 @@ wall-clock time and zero game state. This is what makes a
 two-seconds-per-decision agent viable at all — and why the retry logic
 can afford exponential backoff.
 
-**Decision budget.** `MAX_DECISIONS` defaults to 80. The scripted unstick
+**Decision budget.** `MAX_DECISIONS` defaults to 80. The V2 scripted unstick
 maneuver takes a decision without an API call. The model sees its remaining
 budget, so keep this limit fixed when comparing runs.
 
@@ -177,11 +212,12 @@ The ones you will actually reach for:
 
 | Variable | Default | Why you would change it |
 | --- | --- | --- |
+| `HARNESS_VERSION` | `2` | Set to `3` for a single life with editable memory |
 | `OPENAI_MODEL` | `gpt-6.3-astra` | Select a model with vision and structured outputs |
 | `TEMPORAL_FRAMES` | `3` | Number of recent screens available to the model |
-| `STATEFUL_TURNS` | `0` | Enable short response chains, e.g. `3` |
+| `STATEFUL_TURNS` | `0` | Enable short response chains in V2, e.g. `3` |
 | `OPENAI_REASONING_EFFORT` | `low` | Increase to `high` for harder decisions |
 | `OPENAI_MAX_OUTPUT_TOKENS` | `2000` | Includes reasoning tokens. Increase if high effort produces incomplete plans |
 | `MAX_DECISIONS` | `80` | Lower it while debugging |
 | `SCREEN_UPSCALE` | `3` | `1` sends the native 240×256 screen |
-| `STOP_ON_DEATH` | `1` | `0` continues after a death in standalone play. Benchmarks force `1` |
+| `STOP_ON_DEATH` | `1` | `0` continues after a death in standalone play. V3 and benchmarks force `1` |

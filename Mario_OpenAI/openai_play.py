@@ -1,4 +1,4 @@
-"""Mario_OpenAI v2 entry point.
+"""Mario_OpenAI v2/v3 entry point.
 
 NES -> temporal RGB observations -> Astra -> short structured controller
 plan -> adaptive execution -> MP4 + trace + summary.
@@ -22,7 +22,13 @@ from gym_super_mario_bros.actions import SIMPLE_MOVEMENT
 from nes_py.wrappers import JoypadSpace
 
 import config
-from openai_agent import ACTION_NAMES, OpenAIMarioAgent, describe_plan
+from openai_agent import (
+    ACTION_NAMES,
+    OpenAIMarioAgent,
+    PlanError,
+    describe_plan,
+    truncate_plan,
+)
 from video_utils import encode_video, next_run_dir, write_highlights
 
 gym.logger.set_level(gym.logger.ERROR)
@@ -81,14 +87,20 @@ def after_step(env, action, frames_rgb, meta, ctx, label_suffix=""):
 
 def run_segment(env, action, frames, frames_rgb, meta, ctx):
     info = ctx["info"]
+    memory = ctx.get("memory")
+    positions = [(int(info["x_pos"]), int(info["y_pos"]))] if memory else []
     done = False
     for _ in range(frames):
         _, _, done, info = env.step(action)
         ctx["frame"] += 1
         ctx["info"] = info
         after_step(env, action, frames_rgb, meta, ctx)
+        if memory:
+            positions.append((int(info["x_pos"]), int(info["y_pos"])))
         if done or info.get("flag_get", False) or ctx["frame"] >= config.MAX_FRAMES:
             break
+    if memory:
+        memory.record(ctx["decision"], ACTION_NAMES[action], positions)
     return done, info
 
 
@@ -135,7 +147,9 @@ def main() -> None:
     observer = TemporalObservationBuffer()
 
     print(f"[openai] model: {agent.model} (Responses API / Structured Outputs)")
-    print(f"[openai] starting {config.ENV_NAME}")
+    print(f"[openai] starting {config.ENV_NAME} (v{config.HARNESS_VERSION})")
+    if agent.memory:
+        print("[v3] one life, empty memory, no scripted recovery")
     print(
         f"[openai] temporal vision: {config.TEMPORAL_FRAMES} frames, "
         f"sample every {config.TEMPORAL_SAMPLE_EVERY_N_FRAMES} NES frames"
@@ -156,6 +170,7 @@ def main() -> None:
     decision_log = []
     prev_x = int(info.get("x_pos", 0))
     ctx["max_x"] = prev_x
+    ctx["memory"] = agent.memory
     prev_plan_str = None
     prev_frames = 0
     landing_frames = 0
@@ -190,7 +205,7 @@ def main() -> None:
         observation_packet = observer.packet(ctx["frame"], env.unwrapped.screen)
         observation_frames = [frame_no for frame_no, _ in observation_packet]
 
-        if stuck >= config.STUCK_FALLBACK_AFTER:
+        if agent.memory is None and stuck >= config.STUCK_FALLBACK_AFTER:
             proposed_plan = [(6, 16), (3, 30), (4, 28)]
             plan = proposed_plan
             note = "SCRIPTED UNSTICK (no API call)"
@@ -209,7 +224,12 @@ def main() -> None:
             print(f"  {note}: {describe_plan(plan)}")
             stuck = 0
         else:
-            result = agent.decide(observation_packet, state)
+            try:
+                result = agent.decide(observation_packet, state)
+            except PlanError as exc:
+                print(f"  [plan] {exc}", file=sys.stderr)
+                stop_reason = "invalid model plan"
+                break
             plan = result["plan"]
             proposed_plan = result["proposed_plan"]
             note = result["note"]
@@ -271,6 +291,11 @@ def main() -> None:
 
         prev_frames = ctx["frame"] - frames_before
         new_x = int(info.get("x_pos", 0))
+        if agent.memory:
+            # Death or a frame limit can interrupt the last segment.
+            plan = truncate_plan(plan, prev_frames)
+            if config.SAVE_TRACE:
+                trace[-1]["executed_plan"] = plan
 
         decision_log.append(
             {
@@ -338,7 +363,8 @@ def main() -> None:
     )
 
     summary = {
-        "harness_version": 2,
+        "harness_version": config.HARNESS_VERSION,
+        "memory_updates": agent.memory.updates if agent.memory else 0,
         "run_dir": str(run_dir),
         "env": config.ENV_NAME,
         "model": agent.model,
@@ -402,6 +428,8 @@ def main() -> None:
     print(f"stopped because: {stop_reason}")
 
     env.close()
+    if stop_reason == "invalid model plan":
+        raise SystemExit("Invalid model plan. Partial run saved.")
 
 
 if __name__ == "__main__":
