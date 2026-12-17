@@ -3,11 +3,9 @@
 **Can Mario learn how to jump in the first ten seconds of a game and use
 what he learned before that life ends?**
 
-After watching Astra clear a pit and land right next to two Goombas, I
-wanted to give it a chance to work that out. I kept all seven controller
-choices. I gave it six blank notes and a record of what happened when it
-pressed the buttons. It could start writing immediately, revise a guess
-halfway through the level and forget everything at the end.
+After watching Astra successfully clear a pit, only to land Mario right next to two Goombas and get him killed, I wanted to give it a chance to learn from its mistake.
+
+I kept all seven controller options and gave it six blank notes, along with a record of what happened after each button press. It could start taking notes immediately, revise its assumptions halfway through the level, and forget everything once the run was over.
 
 GPT-6.3 Astra reached the World 1-1 flag on **Runs 5 and 6**. What caught
 my eye in the faster game was a jump that failed. Mario ran off a ledge,
