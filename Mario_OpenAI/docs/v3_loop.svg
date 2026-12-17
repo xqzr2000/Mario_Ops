@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 620" width="880" height="620" role="img" aria-labelledby="ttl">
+<title id="ttl">One V3 game: the harness loop and the six in-game notes. A marker goes round the loop three times; each time Astra changes one note (quoted from Run 6). At the flag the result is saved and the notes are wiped.</title>
+<style>
+:root{--bg:#ffffff;--bd:#d0d7de;--fg:#1f2328;--mu:#59636e;--box:#f6f8fa;--ac:#0969da;
+--acf:rgba(9,105,218,.12);--nf:#fff8c5;--ns:#d4a72c;--gr:#1a7f37;--grf:rgba(26,127,55,.14);--red:#e52521}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--bd:#30363d;--fg:#e6edf3;--mu:#9198a1;
+--box:#161b22;--ac:#4493f8;--acf:rgba(68,147,248,.18);--nf:rgba(187,128,9,.16);--ns:#bb8009;
+--gr:#3fb950;--grf:rgba(63,185,80,.16);--red:#ff5a52}}
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;fill:var(--fg)}
+.card{fill:var(--bg);stroke:var(--bd)}
+.h{font-size:16px;font-weight:600}
+.t{font-size:13.5px;font-weight:600}
+.s{font-size:11.5px;fill:var(--mu)}
+.q{font-size:11.5px;fill:var(--fg)}
+.lab{font-size:11px;fill:var(--mu);font-weight:600}
+.num{font-size:12px;font-weight:700;fill:var(--mu)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.accent{fill:var(--ac);font-weight:600}
+.flagtext{fill:var(--gr);font-weight:600}
+.step{fill:var(--box);stroke:var(--bd);stroke-width:1.2}
+.hl{fill:var(--acf);stroke:var(--ac);stroke-width:2;opacity:0}
+.hl.flag{fill:var(--grf);stroke:var(--gr)}
+.edge{stroke:var(--mu);stroke-width:1.4}
+.panel{fill:var(--bg);stroke:var(--bd);stroke-dasharray:4 3}
+.slot{fill:var(--box);stroke:var(--bd)}
+.note{fill:var(--nf);stroke:var(--ns)}
+.flash{fill:none;stroke:var(--ac);stroke-width:2.5}
+.pole{stroke:var(--mu);stroke-width:2}
+.flagcloth{fill:var(--gr)}
+.pipdot{fill:var(--red);stroke:var(--bg);stroke-width:2.5}
+.pipeye{fill:#fff}
+#pip{transform:translate(64px,88.0px)}
+@keyframes kA{0.000%{opacity:0.0}0.000%{opacity:0.0}0.000%{opacity:1.0}5.000%{opacity:1.0}5.882%{opacity:0.0}100.000%{opacity:0.0}}
+#hlA{animation:kA 17.0s linear infinite both}
+@keyframes kB{0.000%{opacity:0.0}5.000%{opacity:0.0}5.882%{opacity:1.0}9.118%{opacity:1.0}10.000%{opacity:0.0}30.294%{opacity:0.0}31.176%{opacity:1.0}34.412%{opacity:1.0}35.294%{opacity:0.0}55.588%{opacity:0.0}56.471%{opacity:1.0}59.706%{opacity:1.0}60.588%{opacity:0.0}100.000%{opacity:0.0}}
+#hlB{animation:kB 17.0s linear infinite both}
+@keyframes kC{0.000%{opacity:0.0}9.118%{opacity:0.0}10.000%{opacity:1.0}13.824%{opacity:1.0}14.706%{opacity:0.0}34.412%{opacity:0.0}35.294%{opacity:1.0}39.118%{opacity:1.0}40.000%{opacity:0.0}59.706%{opacity:0.0}60.588%{opacity:1.0}64.412%{opacity:1.0}65.294%{opacity:0.0}100.000%{opacity:0.0}}
+#hlC{animation:kC 17.0s linear infinite both}
+@keyframes kD{0.000%{opacity:0.0}13.824%{opacity:0.0}14.706%{opacity:1.0}19.706%{opacity:1.0}20.588%{opacity:0.0}39.118%{opacity:0.0}40.000%{opacity:1.0}45.000%{opacity:1.0}45.882%{opacity:0.0}64.412%{opacity:0.0}65.294%{opacity:1.0}70.294%{opacity:1.0}71.176%{opacity:0.0}100.000%{opacity:0.0}}
+#hlD{animation:kD 17.0s linear infinite both}
+@keyframes kE{0.000%{opacity:0.0}19.706%{opacity:0.0}20.588%{opacity:1.0}23.824%{opacity:1.0}24.706%{opacity:0.0}45.000%{opacity:0.0}45.882%{opacity:1.0}49.118%{opacity:1.0}50.000%{opacity:0.0}70.294%{opacity:0.0}71.176%{opacity:1.0}74.412%{opacity:1.0}75.294%{opacity:0.0}100.000%{opacity:0.0}}
+#hlE{animation:kE 17.0s linear infinite both}
+@keyframes kF{0.000%{opacity:0.0}23.824%{opacity:0.0}24.706%{opacity:1.0}27.353%{opacity:1.0}28.235%{opacity:0.0}49.118%{opacity:0.0}50.000%{opacity:1.0}52.647%{opacity:1.0}53.529%{opacity:0.0}74.412%{opacity:0.0}75.294%{opacity:1.0}77.941%{opacity:1.0}78.824%{opacity:0.0}100.000%{opacity:0.0}}
+#hlF{animation:kF 17.0s linear infinite both}
+@keyframes kG{0.000%{opacity:0.0}77.941%{opacity:0.0}78.824%{opacity:1.0}86.176%{opacity:1.0}87.059%{opacity:0.0}100.000%{opacity:0.0}}
+#hlG{animation:kG 17.0s linear infinite both}
+@keyframes kflag{0.000%{opacity:0.0}77.941%{opacity:0.0}78.824%{opacity:1.0}99.118%{opacity:1.0}100.000%{opacity:0.0}100.000%{opacity:0.0}}
+#flag{opacity:0;animation:kflag 17.0s linear infinite both}
+@keyframes pip{0.000%{transform:translate(64px,88.0px)}1.176%{transform:translate(64px,88.0px)}5.882%{transform:translate(64px,88.0px)}7.059%{transform:translate(64px,167.0px)}10.000%{transform:translate(64px,167.0px)}11.176%{transform:translate(64px,249.0px)}14.706%{transform:translate(64px,249.0px)}15.882%{transform:translate(64px,331.0px)}20.588%{transform:translate(64px,331.0px)}21.765%{transform:translate(64px,413.0px)}24.706%{transform:translate(64px,413.0px)}25.882%{transform:translate(64px,492.0px)}28.235%{transform:translate(64px,492.0px)}29.216%{transform:translate(32px,492.0px)}30.196%{transform:translate(32px,167.0px)}31.176%{transform:translate(64px,167.0px)}32.353%{transform:translate(64px,167.0px)}35.294%{transform:translate(64px,167.0px)}36.471%{transform:translate(64px,249.0px)}40.000%{transform:translate(64px,249.0px)}41.176%{transform:translate(64px,331.0px)}45.882%{transform:translate(64px,331.0px)}47.059%{transform:translate(64px,413.0px)}50.000%{transform:translate(64px,413.0px)}51.176%{transform:translate(64px,492.0px)}53.529%{transform:translate(64px,492.0px)}54.510%{transform:translate(32px,492.0px)}55.490%{transform:translate(32px,167.0px)}56.471%{transform:translate(64px,167.0px)}57.647%{transform:translate(64px,167.0px)}60.588%{transform:translate(64px,167.0px)}61.765%{transform:translate(64px,249.0px)}65.294%{transform:translate(64px,249.0px)}66.471%{transform:translate(64px,331.0px)}71.176%{transform:translate(64px,331.0px)}72.353%{transform:translate(64px,413.0px)}75.294%{transform:translate(64px,413.0px)}76.471%{transform:translate(64px,492.0px)}78.824%{transform:translate(64px,492.0px)}80.000%{transform:translate(64px,572.0px)}87.059%{transform:translate(64px,572.0px)}100.000%{transform:translate(64px,572.0px)}}
+#pip{animation:pip 17.0s linear infinite both}
+@keyframes klab0{0.000%{opacity:0.0}15.294%{opacity:0.0}16.176%{opacity:1.0}41.176%{opacity:1.0}42.059%{opacity:0.0}100.000%{opacity:0.0}}
+#lab0{opacity:0;animation:klab0 17.0s linear infinite both}
+@keyframes klab1{0.000%{opacity:0.0}40.588%{opacity:0.0}41.471%{opacity:1.0}66.471%{opacity:1.0}67.353%{opacity:0.0}100.000%{opacity:0.0}}
+#lab1{opacity:0;animation:klab1 17.0s linear infinite both}
+@keyframes klab2{0.000%{opacity:0.0}65.882%{opacity:0.0}66.765%{opacity:1.0}82.059%{opacity:1.0}82.941%{opacity:0.0}100.000%{opacity:0.0}}
+#lab2{opacity:0;animation:klab2 17.0s linear infinite both}
+@keyframes klabwipe{0.000%{opacity:0.0}82.059%{opacity:0.0}82.941%{opacity:1.0}99.118%{opacity:1.0}100.000%{opacity:0.0}100.000%{opacity:0.0}}
+#labwipe{opacity:0;animation:klabwipe 17.0s linear infinite both}
+@keyframes ke1{0.000%{opacity:0.0}0.000%{opacity:0.0}0.000%{opacity:1.0}66.765%{opacity:1.0}67.353%{opacity:0.0}82.353%{opacity:0.0}82.941%{opacity:1.0}99.412%{opacity:1.0}100.000%{opacity:0.0}100.000%{opacity:0.0}}
+#e1{opacity:0;animation:ke1 17.0s linear infinite both}
+@keyframes kn1{0.000%{opacity:0.0}66.471%{opacity:0.0}67.353%{opacity:1.0}82.059%{opacity:1.0}82.941%{opacity:0.0}100.000%{opacity:0.0}}
+#n1{opacity:1;animation:kn1 17.0s linear infinite both}
+@keyframes kf1{0.000%{opacity:0.0}65.882%{opacity:0.0}67.059%{opacity:1.0}68.824%{opacity:1.0}70.000%{opacity:0.0}100.000%{opacity:0.0}}
+#f1{opacity:0;animation:kf1 17.0s linear infinite both}
+@keyframes kt2{0.000%{opacity:0.0}66.176%{opacity:0.0}67.353%{opacity:1.0}81.765%{opacity:1.0}82.941%{opacity:0.0}100.000%{opacity:0.0}}
+#t2{opacity:1;animation:kt2 17.0s linear infinite both}
+@keyframes ke5{0.000%{opacity:0.0}0.000%{opacity:0.0}0.000%{opacity:1.0}16.176%{opacity:1.0}16.765%{opacity:0.0}41.471%{opacity:0.0}42.059%{opacity:1.0}42.059%{opacity:1.0}42.059%{opacity:0.0}82.353%{opacity:0.0}82.941%{opacity:1.0}99.412%{opacity:1.0}100.000%{opacity:0.0}100.000%{opacity:0.0}}
+#e5{opacity:0;animation:ke5 17.0s linear infinite both}
+@keyframes kn5{0.000%{opacity:0.0}15.882%{opacity:0.0}16.765%{opacity:1.0}41.176%{opacity:1.0}41.176%{opacity:0.0}42.059%{opacity:0.0}42.059%{opacity:1.0}82.059%{opacity:1.0}82.941%{opacity:0.0}100.000%{opacity:0.0}}
+#n5{opacity:1;animation:kn5 17.0s linear infinite both}
+@keyframes kf5{0.000%{opacity:0.0}15.294%{opacity:0.0}16.471%{opacity:1.0}18.235%{opacity:1.0}19.412%{opacity:0.0}40.588%{opacity:0.0}41.765%{opacity:1.0}43.529%{opacity:1.0}44.706%{opacity:0.0}100.000%{opacity:0.0}}
+#f5{opacity:0;animation:kf5 17.0s linear infinite both}
+@keyframes kt0{0.000%{opacity:0.0}15.588%{opacity:0.0}16.765%{opacity:1.0}40.882%{opacity:1.0}42.059%{opacity:0.0}100.000%{opacity:0.0}}
+#t0{opacity:0;animation:kt0 17.0s linear infinite both}
+@keyframes kt1{0.000%{opacity:0.0}40.882%{opacity:0.0}42.059%{opacity:1.0}81.765%{opacity:1.0}82.941%{opacity:0.0}100.000%{opacity:0.0}}
+#t1{opacity:1;animation:kt1 17.0s linear infinite both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}#pip{opacity:0}}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--mu)"/></marker></defs>
+<rect x="0.5" y="0.5" width="879" height="619" rx="12" class="card"/>
+<text x="64" y="40" class="h" text-anchor="start">One V3 game</text>
+<text x="476" y="40" class="h" text-anchor="start">What Astra keeps while it plays</text>
+<line x1="250.0" y1="112" x2="250.0" y2="138" class="edge" marker-end="url(#arrow)"/>
+<line x1="250.0" y1="194" x2="250.0" y2="220" class="edge" marker-end="url(#arrow)"/>
+<line x1="250.0" y1="276" x2="250.0" y2="302" class="edge" marker-end="url(#arrow)"/>
+<line x1="250.0" y1="358" x2="250.0" y2="384" class="edge" marker-end="url(#arrow)"/>
+<line x1="250.0" y1="440" x2="250.0" y2="466" class="edge" marker-end="url(#arrow)"/>
+<line x1="250.0" y1="516" x2="250.0" y2="546" class="edge" marker-end="url(#arrow)"/>
+<text x="260.0" y="536" class="lab" text-anchor="start">Yes</text>
+<path d="M64 492.0 H32 V167.0 H62" class="edge" fill="none" marker-end="url(#arrow)"/>
+<text x="26" y="329.5" class="lab" text-anchor="middle" transform="rotate(-90 26 329.5)">No</text>
+<rect x="64" y="64" width="372" height="48" rx="8" class="step"/>
+<rect x="64" y="64" width="372" height="48" rx="8" class="hl" id="hlA"/>
+<text x="250.0" y="85.0" class="t" text-anchor="middle">Start one game</text>
+<text x="250.0" y="102.0" class="s" text-anchor="middle">six empty in-game notes</text>
+<rect x="64" y="140" width="372" height="54" rx="8" class="step"/>
+<rect x="64" y="140" width="372" height="54" rx="8" class="hl" id="hlB"/>
+<text x="250.0" y="164.0" class="t" text-anchor="middle">Read screens, position and timer</text>
+<text x="250.0" y="181.0" class="s" text-anchor="middle">plus the measured movement log</text>
+<rect x="64" y="222" width="372" height="54" rx="8" class="step"/>
+<rect x="64" y="222" width="372" height="54" rx="8" class="hl" id="hlC"/>
+<text x="250.0" y="246.0" class="t" text-anchor="middle">Astra returns a plan</text>
+<text x="250.0" y="263.0" class="s" text-anchor="middle">and, if it wants, one note change</text>
+<rect x="64" y="304" width="372" height="54" rx="8" class="step"/>
+<rect x="64" y="304" width="372" height="54" rx="8" class="hl" id="hlD"/>
+<text x="250.0" y="328.0" class="t" text-anchor="middle">Apply the note change</text>
+<text x="250.0" y="345.0" class="s" text-anchor="middle">and cap the plan by risk</text>
+<rect x="64" y="386" width="372" height="54" rx="8" class="step"/>
+<rect x="64" y="386" width="372" height="54" rx="8" class="hl" id="hlE"/>
+<text x="250.0" y="410.0" class="t" text-anchor="middle">Press the buttons</text>
+<text x="250.0" y="427.0" class="s" text-anchor="middle">and measure movement every frame</text>
+<polygon points="76,468 424,468 436,492.0 424,516 76,516 64,492.0" class="step"/>
+<polygon points="76,468 424,468 436,492.0 424,516 76,516 64,492.0" class="hl" id="hlF"/>
+<text x="250.0" y="497.0" class="t" text-anchor="middle">Flag, death or budget limit?</text>
+<rect x="64" y="548" width="372" height="48" rx="8" class="step"/>
+<rect x="64" y="548" width="372" height="48" rx="8" class="hl flag" id="hlG"/>
+<text x="250.0" y="569.0" class="t" text-anchor="middle">Save the result</text>
+<text x="250.0" y="586.0" class="s" text-anchor="middle">and wipe the notes</text>
+<g id="flag"><line x1="402" y1="558" x2="402" y2="586" class="pole"/><path d="M402 559 l16 6 -16 6z" class="flagcloth"/></g>
+<rect x="476" y="64" width="380" height="342" rx="10" class="panel"/>
+<text x="492" y="88" class="t" text-anchor="start">In-game notes</text>
+<text x="492" y="106" class="s" text-anchor="start">Six slots, one game. Quoted from Run 6.</text>
+<text x="840" y="88" class="s accent" text-anchor="end" id="lab0">decision 19 · slot 5 written</text>
+<text x="840" y="88" class="s accent" text-anchor="end" id="lab1">later · slot 5 revised</text>
+<text x="840" y="88" class="s accent" text-anchor="end" id="lab2">decision 60 · slot 1 written</text>
+<text x="840" y="88" class="s flagtext" text-anchor="end" id="labwipe">notes wiped</text>
+<rect x="492" y="122" width="348" height="59" rx="6" class="slot"/>
+<rect x="492" y="122" width="348" height="59" rx="6" class="note" id="n1"/>
+<rect x="492" y="122" width="348" height="59" rx="6" class="flash" id="f1"/>
+<text x="506" y="140" class="num" text-anchor="middle">1</text>
+<text x="526" y="140" class="s" text-anchor="start" id="e1">(empty)</text>
+<text class="q" id="t2"><tspan x="526" y="140">Pressing A after running beyond a platform edge does</tspan><tspan x="526" y="155">not initiate a jump. Release A before landing, then</tspan><tspan x="526" y="170">press it again once supported.</tspan></text>
+<rect x="492" y="189" width="348" height="28" rx="6" class="slot"/>
+<text x="506" y="207" class="num" text-anchor="middle">2</text>
+<text x="526" y="207" class="s" text-anchor="start" id="e2">(empty)</text>
+<rect x="492" y="225" width="348" height="28" rx="6" class="slot"/>
+<text x="506" y="243" class="num" text-anchor="middle">3</text>
+<text x="526" y="243" class="s" text-anchor="start" id="e3">(empty)</text>
+<rect x="492" y="261" width="348" height="28" rx="6" class="slot"/>
+<text x="506" y="279" class="num" text-anchor="middle">4</text>
+<text x="526" y="279" class="s" text-anchor="start" id="e4">(empty)</text>
+<rect x="492" y="297" width="348" height="59" rx="6" class="slot"/>
+<rect x="492" y="297" width="348" height="59" rx="6" class="note" id="n5"/>
+<rect x="492" y="297" width="348" height="59" rx="6" class="flash" id="f5"/>
+<text x="506" y="315" class="num" text-anchor="middle">5</text>
+<text x="526" y="315" class="s" text-anchor="start" id="e5">(empty)</text>
+<text class="q" id="t0"><tspan x="526" y="315">From a stationary start against a pipe, holding</tspan><tspan x="526" y="330">right+A+B for 16 frames gains 53 px vertically</tspan><tspan x="526" y="345">despite zero horizontal progress.</tspan></text>
+<text class="q" id="t1"><tspan x="526" y="315">From stationary against a tall pipe, holding</tspan><tspan x="526" y="330">right+A+B for 32 frames gains 64 px and lands on its</tspan><tspan x="526" y="345">rim, advancing 8 px horizontally.</tspan></text>
+<rect x="492" y="364" width="348" height="28" rx="6" class="slot"/>
+<text x="506" y="382" class="num" text-anchor="middle">6</text>
+<text x="526" y="382" class="s" text-anchor="start" id="e6">(empty)</text>
+<text x="480" y="432" class="s" text-anchor="start">Run 6 changed its notes 9 times; three changes are shown.</text>
+<text x="480" y="452" class="s mono" text-anchor="start">GAME_NOTES=0 runs the same loop without this panel.</text>
+<text x="480" y="472" class="s" text-anchor="start">Nothing here is carried into the next game.</text>
+<g id="pip"><circle r="9" class="pipdot"/><circle r="3.2" class="pipeye"/></g>
+</svg>
