@@ -211,16 +211,9 @@ The harness is the Python code between the emulator and the model.
 It measures what happened, asks for a plan and presses the buttons for
 the agreed number of frames. No Mario training run or checkpoint is needed.
 
-```mermaid
-flowchart TD
-    A["Start one life with six empty slots"] --> B["Read screens, position, timer and recent inputs"]
-    B --> C["Astra chooses a plan and an optional note update"]
-    C --> D["Apply the update and cap the plan by risk"]
-    D --> E["Execute inputs and measure movement each frame"]
-    E --> F{"Flag, death or budget limit?"}
-    F -->|No| B
-    F -->|Yes| G["Save the result and discard the notebook"]
-```
+![One V3 game. A marker goes round the harness loop three times; each time Astra changes one of six in-game notes, quoted from Run 6. At the flag the result is saved and the notes are wiped.](docs/v3_loop.svg)
+
+The notes in the animation are three real changes from Run 6, word for word. [tools/make_v3_loop_svg.py](tools/make_v3_loop_svg.py) rebuilds it when a newer run has better examples.
 
 **What Astra sees.** The default input includes up to three RGB screens
 in chronological order, sampled six NES frames apart. Each 256 × 240
