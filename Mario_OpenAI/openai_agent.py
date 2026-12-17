@@ -6,12 +6,19 @@ Key differences from v1:
   * returns structured perception + controller plan + desired reobserve horizon;
   * the harness caps that horizon when risk is high / Mario is airborne / stuck;
   * records cached-input, cache-write and reasoning-token usage.
+
+V3 can run with or without in-game notes (config.GAME_NOTES), and against
+three providers (config.PROVIDER). OpenAI keeps the Responses API with
+strict Structured Outputs. DeepSeek and Z.ai go through their
+OpenAI-compatible Chat Completions endpoints in JSON mode; every reply,
+from any provider, is checked against the same schema here.
 """
 
 from __future__ import annotations
 
 import base64
 import json
+import os
 import time
 from collections.abc import Iterable
 
@@ -21,7 +28,7 @@ from gym_super_mario_bros.actions import SIMPLE_MOVEMENT
 from openai import APIStatusError, OpenAI
 
 import config
-from episode_memory import NOTE_CHARS, SLOTS, UPDATE_SCHEMA, EpisodeMemory
+from game_notes import NOTE_CHARS, SLOTS, UPDATE_SCHEMA, GameNotes, MovementLog
 
 ACTION_NAMES = ["+".join(combo) for combo in SIMPLE_MOVEMENT]
 N_ACTIONS = len(SIMPLE_MOVEMENT)
@@ -118,7 +125,11 @@ DECISION_SCHEMA = {
 }
 
 
-V3_PROMPT = f"""You control Mario in World 1-1. Reach the flag without dying.
+# V3 prompt in two parts. With notes, the parts join into exactly the prompt
+# used for the two V3 flag runs (a test checks its SHA-256). Without notes,
+# only the base part is sent: the movement log and the invitation to learn
+# from evidence stay, everything about notes goes.
+V3_BASE_PROMPT = f"""You control Mario in World 1-1. Reach the flag without dying.
 The game runs at 60 frames per second and pauses while you answer.
 Images are ordered oldest to newest. Assess the scene in the newest one.
 Choose only from these controller inputs:
@@ -131,18 +142,77 @@ executed input history to judge what happened, including interrupted plans.
 
 Learn how different inputs affect motion and landing from evidence this life.
 You decide when to experiment, how to recover, and which lessons to apply.
-Treat your notes as hypotheses. Revise them when observations disagree.
+"""
+
+V3_NOTES_PROMPT = f"""Treat your notes as hypotheses. Revise them when observations disagree.
 Return memory_update=null unless you learned something useful from completed
 actions. To write or revise one note, give a slot from 1 to {SLOTS} and text
 up to {NOTE_CHARS} characters. Empty text clears that slot. Notes last this
 life only. Keep the separate note field about the current decision.
 """
 
+V3_PROMPT = V3_BASE_PROMPT + V3_NOTES_PROMPT
+
 V3_SCHEMA = {
     **DECISION_SCHEMA,
     "properties": {**DECISION_SCHEMA["properties"], "memory_update": UPDATE_SCHEMA},
     "required": [*DECISION_SCHEMA["required"], "memory_update"],
 }
+
+
+def schema_errors(value, schema: dict, path: str = "$") -> list[str]:
+    """Check value against the small JSON-schema subset used here.
+
+    OpenAI enforces the schema server-side. DeepSeek and Z.ai only promise a
+    JSON object, so their replies are held to the same schema here. Extra
+    keys are tolerated (they are never read); everything the harness reads
+    must have the right type and, where listed, an allowed value.
+    """
+    if "anyOf" in schema:
+        options = [schema_errors(value, option, path) for option in schema["anyOf"]]
+        return [] if any(not errs for errs in options) else min(options, key=len)
+
+    kind = schema.get("type")
+    ok = {
+        "object": isinstance(value, dict),
+        "array": isinstance(value, list),
+        "string": isinstance(value, str),
+        "boolean": isinstance(value, bool),
+        "integer": isinstance(value, int) and not isinstance(value, bool),
+        "number": isinstance(value, (int, float)) and not isinstance(value, bool),
+        "null": value is None,
+    }.get(kind, True)
+    if not ok:
+        return [f"{path}: expected {kind}"]
+    if "enum" in schema and value not in schema["enum"]:
+        return [f"{path}: {value!r} not in {schema['enum']}"]
+
+    errors: list[str] = []
+    if kind == "object":
+        for key in schema.get("required", []):
+            if key not in value:
+                errors.append(f"{path}.{key}: missing")
+        for key, sub in schema.get("properties", {}).items():
+            if key in value:
+                errors.extend(schema_errors(value[key], sub, f"{path}.{key}"))
+    elif kind == "array" and "items" in schema:
+        for i, item in enumerate(value):
+            errors.extend(schema_errors(item, schema["items"], f"{path}[{i}]"))
+    return errors
+
+
+def json_instructions(schema: dict) -> str:
+    """Appended to the system prompt for providers without strict schemas.
+
+    JSON mode on DeepSeek and Z.ai needs the word "json" in the prompt and
+    the expected shape spelled out.
+    """
+    return (
+        "\nOUTPUT FORMAT: reply with one json object only, no prose, that "
+        "matches this JSON Schema exactly:\n"
+        + json.dumps(schema, separators=(",", ":"))
+        + "\n"
+    )
 
 
 class PlanError(RuntimeError):
@@ -173,10 +243,33 @@ def truncate_plan(plan: list[tuple[int, int]], max_frames: int) -> list[tuple[in
 
 class OpenAIMarioAgent:
     def __init__(self) -> None:
-        self.client = OpenAI(timeout=config.OPENAI_TIMEOUT_S, max_retries=0)
-        self.model = config.OPENAI_MODEL
-        self.memory = EpisodeMemory() if config.HARNESS_VERSION == 3 else None
+        self.provider = config.PROVIDER
+        self.api_style = config.API_STYLE
+        if self.api_style == "responses":
+            # Unchanged from the Astra runs: the SDK reads OPENAI_API_KEY.
+            self.client = OpenAI(timeout=config.API_TIMEOUT_S, max_retries=0)
+        else:
+            self.client = OpenAI(
+                api_key=os.environ.get(config.API_KEY_ENV),
+                base_url=config.API_BASE_URL,
+                timeout=config.API_TIMEOUT_S,
+                max_retries=0,
+            )
+        self.model = config.MODEL
 
+        # V3: the measured movement log is always on; the notes are the
+        # ablated part. V2 has neither.
+        self.v3 = config.HARNESS_VERSION == 3
+        self.moves = MovementLog() if self.v3 else None
+        self.notes = GameNotes() if self.v3 and config.GAME_NOTES else None
+        if not self.v3:
+            self.instructions, self.schema = SYSTEM_PROMPT, DECISION_SCHEMA
+        elif self.notes:
+            self.instructions, self.schema = V3_PROMPT, V3_SCHEMA
+        else:
+            self.instructions, self.schema = V3_BASE_PROMPT, DECISION_SCHEMA
+
+        self.format_retries = 0
         self.api_calls = 0
         self.failed_calls = 0
         self.input_tokens = 0
@@ -297,6 +390,21 @@ class OpenAIMarioAgent:
                 getattr(out_details, "reasoning_tokens", 0) or 0
             )
 
+        # Chat Completions names (DeepSeek, Z.ai). Responses objects have
+        # none of these, so nothing above is counted twice.
+        self.input_tokens += int(getattr(usage, "prompt_tokens", 0) or 0)
+        self.output_tokens += int(getattr(usage, "completion_tokens", 0) or 0)
+        prompt_details = getattr(usage, "prompt_tokens_details", None)
+        cached = int(getattr(prompt_details, "cached_tokens", 0) or 0) if prompt_details else 0
+        # DeepSeek also reports its cache hits under its own name.
+        cached = cached or int(getattr(usage, "prompt_cache_hit_tokens", 0) or 0)
+        self.cached_input_tokens += cached
+        completion_details = getattr(usage, "completion_tokens_details", None)
+        if completion_details:
+            self.reasoning_tokens += int(
+                getattr(completion_details, "reasoning_tokens", 0) or 0
+            )
+
     @property
     def estimated_cost_usd(self) -> float:
         # input_tokens is total input; separate cached/write buckets so they are
@@ -314,34 +422,90 @@ class OpenAIMarioAgent:
         return total
 
     # --------------------------------------------------------------- API
+    def _responses_request(self, input_items: list[dict]) -> dict:
+        """OpenAI Responses API request. Identical to the V3 flag runs."""
+        kwargs = {
+            "model": self.model,
+            "instructions": self.instructions,
+            "input": input_items,
+            "max_output_tokens": config.MAX_OUTPUT_TOKENS,
+            "text": {
+                "format": {
+                    "type": "json_schema",
+                    "name": "mario_decision",
+                    "strict": True,
+                    "schema": self.schema,
+                }
+            },
+            "prompt_cache_key": config.PROMPT_CACHE_KEY,
+            "prompt_cache_options": {"ttl": config.PROMPT_CACHE_TTL},
+            "store": config.STATEFUL_TURNS > 0,
+        }
+        if config.REASONING_EFFORT:
+            kwargs["reasoning"] = {"effort": config.REASONING_EFFORT}
+        if config.STATEFUL_TURNS > 0 and self._previous_response_id:
+            kwargs["previous_response_id"] = self._previous_response_id
+        return kwargs
+
+    def _chat_request(self, input_items: list[dict]) -> dict:
+        """Chat Completions request for DeepSeek and Z.ai.
+
+        Same instructions, telemetry text and screenshots as the OpenAI
+        request. The only additions are the JSON-mode format instructions
+        (the schema as text) and each provider's thinking switch.
+        """
+        content = []
+        for part in input_items[0]["content"]:
+            if part["type"] == "input_text":
+                content.append({"type": "text", "text": part["text"]})
+            else:
+                image = {"url": part["image_url"]}
+                if self.provider == "deepseek":
+                    image["detail"] = part.get("detail", config.IMAGE_DETAIL)
+                content.append({"type": "image_url", "image_url": image})
+        kwargs = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": self.instructions + json_instructions(self.schema)},
+                {"role": "user", "content": content},
+            ],
+            "max_tokens": config.MAX_OUTPUT_TOKENS,
+            "response_format": {"type": "json_object"},
+            # Both providers default to thinking on; say so explicitly.
+            "extra_body": {"thinking": {"type": "enabled"}},
+        }
+        if config.REASONING_EFFORT:
+            kwargs["reasoning_effort"] = config.REASONING_EFFORT
+        if self.provider == "zai":
+            # Z.ai's recommended sampling settings for GLM-5.3-Flash.
+            kwargs["temperature"] = 1.0
+            kwargs["top_p"] = 0.95
+        return kwargs
+
+    @staticmethod
+    def response_text(response) -> str:
+        """The model's JSON text, whichever API produced the response."""
+        text = getattr(response, "output_text", None)
+        if isinstance(text, str):
+            return text
+        choices = getattr(response, "choices", None) or []
+        if choices:
+            return getattr(choices[0].message, "content", None) or ""
+        return ""
+
     def _call(self, input_items: list[dict]):
         last_err = None
-        for attempt in range(config.OPENAI_MAX_RETRIES):
+        for attempt in range(config.API_MAX_RETRIES):
             t0 = time.time()
             try:
-                kwargs = {
-                    "model": self.model,
-                    "instructions": V3_PROMPT if self.memory else SYSTEM_PROMPT,
-                    "input": input_items,
-                    "max_output_tokens": config.OPENAI_MAX_OUTPUT_TOKENS,
-                    "text": {
-                        "format": {
-                            "type": "json_schema",
-                            "name": "mario_decision",
-                            "strict": True,
-                            "schema": V3_SCHEMA if self.memory else DECISION_SCHEMA,
-                        }
-                    },
-                    "prompt_cache_key": config.PROMPT_CACHE_KEY,
-                    "prompt_cache_options": {"ttl": config.PROMPT_CACHE_TTL},
-                    "store": config.STATEFUL_TURNS > 0,
-                }
-                if config.OPENAI_REASONING_EFFORT:
-                    kwargs["reasoning"] = {"effort": config.OPENAI_REASONING_EFFORT}
-                if config.STATEFUL_TURNS > 0 and self._previous_response_id:
-                    kwargs["previous_response_id"] = self._previous_response_id
-
-                response = self.client.responses.create(**kwargs)
+                if self.api_style == "responses":
+                    response = self.client.responses.create(
+                        **self._responses_request(input_items)
+                    )
+                else:
+                    response = self.client.chat.completions.create(
+                        **self._chat_request(input_items)
+                    )
                 self.api_calls += 1
                 self.api_seconds += time.time() - t0
                 self._record_usage(response)
@@ -363,18 +527,18 @@ class OpenAIMarioAgent:
                 ):
                     raise
                 last_err = exc
-                if attempt + 1 == config.OPENAI_MAX_RETRIES:
+                if attempt + 1 == config.API_MAX_RETRIES:
                     break
                 backoff = 2**attempt
                 print(
-                    f"  [api] attempt {attempt + 1}/{config.OPENAI_MAX_RETRIES} "
+                    f"  [api] attempt {attempt + 1}/{config.API_MAX_RETRIES} "
                     f"failed ({type(exc).__name__}: {exc}); retrying in {backoff}s",
                     flush=True,
                 )
                 time.sleep(backoff)
 
         raise RuntimeError(
-            f"OpenAI call failed after {config.OPENAI_MAX_RETRIES} attempts: {last_err}"
+            f"{self.provider} call failed after {config.API_MAX_RETRIES} attempts: {last_err}"
         )
 
     # ----------------------------------------------------------- validation
@@ -435,6 +599,23 @@ class OpenAIMarioAgent:
         return max(1, horizon)
 
     # --------------------------------------------------------------- public
+    def _interpret(self, raw: str, state: dict) -> dict:
+        """Validate one reply. Raises before anything changes if it is unusable."""
+        obj = self._parse_structured(raw)
+        errors = schema_errors(obj, self.schema)
+        if errors:
+            raise PlanError("schema mismatch: " + "; ".join(errors[:3]))
+        if self.notes:
+            GameNotes.check(obj.get("memory_update"))
+        proposed_plan = obj["_validated_plan"]
+        horizon = self._effective_horizon(obj, state)
+        executable_plan = truncate_plan(proposed_plan, horizon)
+        if not executable_plan:
+            raise PlanError("adaptive horizon removed the whole plan")
+        obj["_horizon"] = horizon
+        obj["_executable_plan"] = executable_plan
+        return obj
+
     def decide(
         self,
         observations: list[tuple[int, np.ndarray]],
@@ -442,56 +623,66 @@ class OpenAIMarioAgent:
     ) -> dict:
         telemetry = self.build_telemetry(state, observations)
         prompt = telemetry
-        if self.memory:
-            prompt += "\n" + self.memory.context()
+        if self.moves:
+            prompt += "\n" + self.moves.context()
+        if self.notes:
+            prompt += "\n" + self.notes.context()
         input_items = self._build_input(prompt, observations)
-        response = self._call(input_items)
-        raw = response.output_text
 
-        try:
-            obj = self._parse_structured(raw)
-            proposed_plan = obj["_validated_plan"]
-            horizon = self._effective_horizon(obj, state)
-            executable_plan = truncate_plan(proposed_plan, horizon)
-            if not executable_plan:
-                raise PlanError("adaptive horizon removed the whole plan")
+        # OpenAI's strict schema makes a malformed reply very rare, and V3
+        # never pays for a repair call there. Providers in plain JSON mode
+        # get FORMAT_RETRIES re-asks with the identical request.
+        for attempt in range(config.FORMAT_RETRIES + 1):
+            response = self._call(input_items)
+            raw = self.response_text(response)
+            try:
+                obj = self._interpret(raw, state)
+                break
+            except (PlanError, KeyError, TypeError, ValueError) as exc:
+                if attempt < config.FORMAT_RETRIES:
+                    self.format_retries += 1
+                    print(f"  [format] {exc} -- asking again", flush=True)
+                    continue
+                if self.v3:
+                    raise PlanError(f"v3 stopped without a scripted action: {exc}") from exc
+                # Do not pay for a second repair call. Reobserve quickly instead.
+                print(f"  [plan] {exc} -- fallback right+B x8", flush=True)
+                return {
+                    "plan": [(3, 8)],
+                    "proposed_plan": [(3, 8)],
+                    "note": f"STRUCTURED OUTPUT FAILURE: {exc}",
+                    "scene": {
+                        "airborne": False,
+                        "hazard_type": "unknown",
+                        "hazard_distance": "near",
+                        "risk": "critical",
+                    },
+                    "confidence": 0.0,
+                    "requested_reobserve_after": 8,
+                    "effective_reobserve_after": 8,
+                    "note_update": None,
+                    "raw": raw,
+                    "telemetry": telemetry,
+                    "response_id": getattr(response, "id", None),
+                }
 
-            scene = obj["scene"]
-            if self.memory:
-                self.memory.update(obj.get("memory_update"))
-                # Keep the notebook out of saved traces and summaries.
-                raw = None
-            return {
-                "plan": executable_plan,
-                "proposed_plan": proposed_plan,
-                "note": str(obj.get("note", ""))[:160],
-                "scene": scene,
-                "confidence": max(0.0, min(1.0, float(obj.get("confidence", 0.0)))),
-                "requested_reobserve_after": int(obj["reobserve_after"]),
-                "effective_reobserve_after": horizon,
-                "raw": raw,
-                "telemetry": telemetry,
-                "response_id": getattr(response, "id", None),
-            }
-        except (PlanError, KeyError, TypeError, ValueError) as exc:
-            if self.memory:
-                raise PlanError(f"v3 stopped without a scripted action: {exc}") from exc
-            # Do not pay for a second repair call. Reobserve quickly instead.
-            print(f"  [plan] {exc} -- fallback right+B x8", flush=True)
-            return {
-                "plan": [(3, 8)],
-                "proposed_plan": [(3, 8)],
-                "note": f"STRUCTURED OUTPUT FAILURE: {exc}",
-                "scene": {
-                    "airborne": False,
-                    "hazard_type": "unknown",
-                    "hazard_distance": "near",
-                    "risk": "critical",
-                },
-                "confidence": 0.0,
-                "requested_reobserve_after": 8,
-                "effective_reobserve_after": 8,
-                "raw": raw,
-                "telemetry": telemetry,
-                "response_id": getattr(response, "id", None),
-            }
+        note_update = None
+        if self.notes:
+            note_update = self.notes.update(
+                obj.get("memory_update"),
+                decision=state.get("decision"),
+                nes_frame=state.get("frame"),
+            )
+        return {
+            "plan": obj["_executable_plan"],
+            "proposed_plan": obj["_validated_plan"],
+            "note": str(obj.get("note", ""))[:160],
+            "scene": obj["scene"],
+            "confidence": max(0.0, min(1.0, float(obj.get("confidence", 0.0)))),
+            "requested_reobserve_after": int(obj["reobserve_after"]),
+            "effective_reobserve_after": obj["_horizon"],
+            "note_update": note_update,
+            "raw": raw,
+            "telemetry": telemetry,
+            "response_id": getattr(response, "id", None),
+        }

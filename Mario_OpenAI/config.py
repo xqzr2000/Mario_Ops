@@ -18,16 +18,101 @@ if HARNESS_VERSION not in (2, 3):
 ENV_NAME = os.environ.get("MARIO_ENV_NAME", "SuperMarioBros-1-1-v0")
 
 
-# ------------------------------------------------------------------ OpenAI
-# Astra is the intended default for this harness.
-OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-6.3-astra")
-OPENAI_REASONING_EFFORT = os.environ.get("OPENAI_REASONING_EFFORT", "low")
-OPENAI_MAX_OUTPUT_TOKENS = int(os.environ.get("OPENAI_MAX_OUTPUT_TOKENS", "2000"))
-OPENAI_MAX_RETRIES = int(os.environ.get("OPENAI_MAX_RETRIES", "4"))
-OPENAI_TIMEOUT_S = float(os.environ.get("OPENAI_TIMEOUT_S", "60.0"))
+# --------------------------------------------------------------- in-game notes
+# V3 only. 1 = the model keeps up to six notes during one game (the setup
+# behind the two V3 flag runs). 0 = the same harness with the notes, their
+# instructions and the memory_update field removed; the measured movement
+# log stays. V2 never has notes.
+if os.environ.get("GAME_NOTES", "1") not in ("0", "1"):
+    raise ValueError("GAME_NOTES must be 0 or 1")
+GAME_NOTES = os.environ.get("GAME_NOTES", "1") == "1"
+
+# ---------------------------------------------------------------- provider
+# All three are reached with the OpenAI Python SDK. OpenAI uses the
+# Responses API with strict Structured Outputs. DeepSeek and Z.ai use their
+# OpenAI-compatible Chat Completions endpoints with JSON mode; their output
+# is checked against the same schema here and gets one re-ask if it fails.
+PROVIDERS = {
+    "openai": {
+        "key_env": "OPENAI_API_KEY",
+        "base_url": None,
+        "api": "responses",
+        "model": "gpt-6.3-astra",
+        "effort": "low",
+        "max_output_tokens": "2000",
+        "timeout_s": "60",
+    },
+    "deepseek": {
+        "key_env": "DEEPSEEK_API_KEY",
+        "base_url": "https://api.deepseek.com",
+        "api": "chat",
+        "model": "deepseek-flash",
+        "effort": "max",
+        "max_output_tokens": "32000",
+        "timeout_s": "300",
+    },
+    "zai": {
+        "key_env": "ZAI_API_KEY",
+        "base_url": "https://api.z.ai/api/paas/v4/",
+        "api": "chat",
+        "model": "glm-5.3-flash",
+        "effort": "max",
+        "max_output_tokens": "32000",
+        "timeout_s": "300",
+    },
+}
+PROVIDER = os.environ.get("MODEL_PROVIDER", "openai").strip().lower()
+if PROVIDER not in PROVIDERS:
+    raise ValueError(f"MODEL_PROVIDER must be one of {sorted(PROVIDERS)}")
+_P = PROVIDERS[PROVIDER]
+API_KEY_ENV = _P["key_env"]
+API_BASE_URL = _P["base_url"]
+API_STYLE = _P["api"]
+
+# MODEL / REASONING_EFFORT / MAX_OUTPUT_TOKENS / API_TIMEOUT_S work for every
+# provider. The older OPENAI_* names still work, for OpenAI only, so earlier
+# commands in the README reproduce unchanged.
+_legacy = PROVIDER == "openai"
+MODEL = (
+    os.environ.get("MODEL")
+    or (os.environ.get("OPENAI_MODEL") if _legacy else None)
+    or _P["model"]
+)
+REASONING_EFFORT = os.environ.get(
+    "REASONING_EFFORT",
+    os.environ.get("OPENAI_REASONING_EFFORT", _P["effort"]) if _legacy else _P["effort"],
+)
+MAX_OUTPUT_TOKENS = int(
+    os.environ.get(
+        "MAX_OUTPUT_TOKENS",
+        os.environ.get("OPENAI_MAX_OUTPUT_TOKENS", _P["max_output_tokens"])
+        if _legacy
+        else _P["max_output_tokens"],
+    )
+)
+API_MAX_RETRIES = int(os.environ.get("API_MAX_RETRIES", os.environ.get("OPENAI_MAX_RETRIES", "4")))
+API_TIMEOUT_S = float(
+    os.environ.get(
+        "API_TIMEOUT_S",
+        os.environ.get("OPENAI_TIMEOUT_S", _P["timeout_s"]) if _legacy else _P["timeout_s"],
+    )
+)
+# Without strict server-side schemas, a malformed reply gets one re-ask.
+FORMAT_RETRIES = int(os.environ.get("FORMAT_RETRIES", "0" if API_STYLE == "responses" else "1"))
+
+# Legacy names, kept for tools that still read them.
+OPENAI_MODEL = MODEL
+OPENAI_REASONING_EFFORT = REASONING_EFFORT
+OPENAI_MAX_OUTPUT_TOKENS = MAX_OUTPUT_TOKENS
+OPENAI_MAX_RETRIES = API_MAX_RETRIES
+OPENAI_TIMEOUT_S = API_TIMEOUT_S
 
 # A stable cache key helps reuse the large, identical instruction/schema prefix.
-PROMPT_CACHE_KEY = os.environ.get("PROMPT_CACHE_KEY", f"mario-openai-v{HARNESS_VERSION}")
+# OpenAI only; DeepSeek and Z.ai cache automatically.
+PROMPT_CACHE_KEY = os.environ.get(
+    "PROMPT_CACHE_KEY",
+    f"mario-openai-v{HARNESS_VERSION}" + ("" if GAME_NOTES else "-nonotes"),
+)
 PROMPT_CACHE_TTL = os.environ.get("PROMPT_CACHE_TTL", "30m")
 
 # Optional server-side continuation. 0 = stateless (recommended baseline).
@@ -103,16 +188,22 @@ SAVE_TRACE = os.environ.get("SAVE_TRACE", "1") == "1"
 
 
 # --------------------------------------------------------------- cost model
-# Standard short-context USD per million tokens, including 30m cache writes.
+# USD per million tokens: (input, cached input, cache write, output).
+# Astra: standard short-context rates, including 30m cache writes.
 # https://developers.openai.com/api/docs/models/gpt-6.3-astra
 # Keep the previous Astra rates for historical comparisons.
+# deepseek-flash: PEAK rates (off-peak is half), so estimates never undershoot.
+# https://api-docs.deepseek.com/quick_start/pricing
+# glm-5.3-flash: Z.ai list rates (Dec 2026). Check before trusting a total.
 _RATES = {
     "gpt-6.3-astra": (8.0, 0.40, 10.0, 40.0),
     "gpt-6-astra": (10.0, 1.0, 12.5, 50.0),
+    "deepseek-flash": (0.30, 0.006, 0.0, 1.20),
+    "glm-5.3-flash": (0.15, 0.03, 0.0, 0.50),
 }
 _input, _cached, _write, _output = next(
     (rates for name, rates in _RATES.items()
-     if OPENAI_MODEL == name or OPENAI_MODEL.startswith(name + "-")),
+     if MODEL == name or MODEL.startswith(name + "-")),
     (0.0, 0.0, 0.0, 0.0),
 )
 INPUT_USD_PER_MTOK = float(os.environ.get("INPUT_USD_PER_MTOK", _input))

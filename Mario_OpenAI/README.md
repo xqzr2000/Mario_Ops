@@ -124,7 +124,7 @@ use simulated model replies and make **no paid calls**.
 
 ```bash
 cd "$(git rev-parse --show-toplevel)/Mario_OpenAI"
-python -m unittest test_benchmark test_episode_memory
+python -m unittest test_benchmark test_game_notes test_bundle_runs
 ```
 
 For live play, give the repository access to an `OPENAI_API_KEY`
@@ -142,10 +142,56 @@ HARNESS_VERSION=3 OPENAI_REASONING_EFFORT=high \
 OPENAI_MAX_OUTPUT_TOKENS=8000 MAX_DECISIONS=160 python openai_play.py
 ```
 
-Look for `[v3] one life, empty memory, no scripted recovery` and watch for
-`[memory 1]` through `[memory 6]`. Keep the terminal output if you want to
-read the notes later. V3 saves the update count in `summary.json` and
-omits both the note contents and the raw model response from `trace.jsonl`.
+Look for `[v3] one life, empty in-game notes, measured movement log, no
+scripted recovery` and watch for `[note 1]` through `[note 6]`. Every
+change to a note is saved with the decision and NES frame it was made on:
+`note_history` and `final_notes` in `summary.json`, and `note_update` on
+each row of `trace.jsonl`, which now keeps the raw replies in V3 too. The
+notes are still wiped when the game ends; nothing in `runs/` is ever read
+back into a later game.
+
+### The same life without in-game notes
+
+`GAME_NOTES=0` keeps everything else about V3, including the measured
+movement log, and removes only the notes: their part of the prompt, the
+`memory_update` field and the notes list. With `GAME_NOTES=1` (the default)
+the request is byte-for-byte the one behind Runs 5 and 6; a test checks it.
+
+```bash
+GAME_NOTES=0 HARNESS_VERSION=3 OPENAI_REASONING_EFFORT=high \
+OPENAI_MAX_OUTPUT_TOKENS=8000 MAX_DECISIONS=160 python openai_play.py
+```
+
+### Smaller vision models: DeepSeek and Z.ai
+
+`MODEL_PROVIDER` switches the same V3 harness to `deepseek` (`deepseek-flash`)
+or `zai` (`glm-5.3-flash`). Add `DEEPSEEK_API_KEY` or `ZAI_API_KEY` as a
+Codespaces secret first. Both run at their highest thinking setting (`max`)
+through their OpenAI-compatible Chat Completions endpoints. They don't
+enforce a JSON schema the way OpenAI does, so the harness checks every reply
+against the same schema and re-asks once if a reply doesn't fit
+(`format_retries` in `summary.json`). The screens, telemetry and prompt are
+the same; the only addition is the schema written into the prompt.
+
+```bash
+MODEL_PROVIDER=deepseek HARNESS_VERSION=3 MAX_DECISIONS=160 python openai_play.py
+GAME_NOTES=0 MODEL_PROVIDER=zai HARNESS_VERSION=3 MAX_DECISIONS=160 python openai_play.py
+```
+
+### Bundle a round for review
+
+After a round of games, copy them into the repository on a branch of their
+own. This pushes `runs/<round>`, prints the results table and a link to open
+the pull request. Your checkout isn't switched or changed. Add `--no-push`
+to look first.
+
+```bash
+python tools/bundle_runs.py --round astra-notes-v1 --runs 7-12
+```
+
+The round lands in `experiments/<round>/` with each run's video, summary,
+trace and frames, plus `round.json` and `results.md` with totals for each
+provider, model and notes setting.
 
 ### Repeat the three-game benchmark
 
@@ -155,7 +201,8 @@ OPENAI_MAX_OUTPUT_TOKENS=8000 MAX_DECISIONS=160 python benchmark.py --runs 3
 ```
 
 Each life starts fresh. Look for `benchmark_*.json` in the current
-directory. The results above used [V3 at 77d2d07](https://github.com/xqzr2000/Mario_Ops/commit/77d2d070553fbd0e38508975fa13455009ecb1f3).
+directory. The same `GAME_NOTES` and `MODEL_PROVIDER` settings work here,
+and the report records both. The results above used [V3 at 77d2d07](https://github.com/xqzr2000/Mario_Ops/commit/77d2d070553fbd0e38508975fa13455009ecb1f3).
 To repeat Run 2, change `HARNESS_VERSION` to `2` in the **one-life**
 command. For Run 1, run `python openai_play.py` with the defaults
 (V2, low reasoning, 2,000 output tokens and 80 decisions).
@@ -184,7 +231,7 @@ The prompt includes coordinates, timer, recent progress, previous plan,
 stuck count and remaining decision budget. Astra gets no enemy RAM,
 internal velocity or hidden signal telling it Mario is on the ground.
 
-**What the harness measures.** [EpisodeMemory](episode_memory.py) keeps
+**What the harness measures.** [MovementLog](game_notes.py) keeps
 the last 12 executed input segments. Each records the buttons, frame count,
 horizontal and vertical displacement, and the range of heights relative to
 the start of that segment. It also tracks how long A has been
@@ -263,19 +310,23 @@ trying the remaining profiles.
 Cost estimates use [Standard short-context pricing](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
 with 30-minute cache writes. The configured Astra 6.3 rates per million tokens are $8 for ordinary
 input, $0.40 for cached input, $10 for cache writes and $40 for output.
-The previous model retains its historical rates. For other models, set the four `*_USD_PER_MTOK` variables in
-`config.py` through the environment or estimates default to zero.
+The previous model retains its historical rates. `deepseek-flash` uses DeepSeek's
+peak rates (off-peak is half), so its estimate never undershoots, and
+`glm-5.3-flash` uses Z.ai's list rates. For other models, set the four
+`*_USD_PER_MTOK` variables in `config.py` through the environment or
+estimates default to zero.
 
 ## Run artifacts
 
 Each attempt writes to a new folder under `runs/`. Git ignores these folders,
-benchmark reports and MP4s.
+benchmark reports and MP4s, except rounds bundled into `experiments/`.
 
 ```
 runs/run_0001/
 ├─ run.mp4        H.264 / yuv420p, plays in a browser
-├─ summary.json   model, cost, decisions, peak and final x, game seconds, flag
-├─ trace.jsonl    per-decision telemetry and plans, plus raw replies in V2
+├─ summary.json   provider, model, notes on/off, every note change, cost,
+│                 decisions, peak and final x, game seconds, flag
+├─ trace.jsonl    per-decision telemetry, plans, raw replies and note changes
 └─ frames/        sparse annotated PNGs for debugging
 ```
 
@@ -297,12 +348,15 @@ These environment variables override defaults in [config.py](config.py).
 
 | Variable | Default | Why you would change it |
 | --- | --- | --- |
-| `HARNESS_VERSION` | `2` | Set to `3` for a single life with editable memory |
-| `OPENAI_MODEL` | `gpt-6.3-astra` | Select a model with vision and structured outputs |
+| `HARNESS_VERSION` | `2` | Set to `3` for a single life with in-game notes |
+| `GAME_NOTES` | `1` | V3 only. `0` removes the in-game notes and keeps everything else |
+| `MODEL_PROVIDER` | `openai` | `deepseek` or `zai` for the smaller vision models |
+| `MODEL` | per provider | Overrides the model: `gpt-6.3-astra`, `deepseek-flash`, `glm-5.3-flash` |
+| `OPENAI_MODEL` | `gpt-6.3-astra` | Older name for `MODEL`; OpenAI only |
 | `TEMPORAL_FRAMES` | `3` | Number of recent screens available to the model |
 | `STATEFUL_TURNS` | `0` | Enable short response chains in V2, e.g. `3` |
-| `OPENAI_REASONING_EFFORT` | `low` | Increase to `high` for harder decisions |
-| `OPENAI_MAX_OUTPUT_TOKENS` | `2000` | Includes reasoning tokens. Increase if high effort produces incomplete plans |
+| `REASONING_EFFORT` | `low` OpenAI, `max` others | `OPENAI_REASONING_EFFORT` still works for OpenAI |
+| `MAX_OUTPUT_TOKENS` | `2000` OpenAI, `32000` others | Includes reasoning tokens. `OPENAI_MAX_OUTPUT_TOKENS` still works for OpenAI |
 | `MAX_DECISIONS` | `80` | Lower it while debugging |
 | `SCREEN_UPSCALE` | `3` | `1` sends the native 256×240 screen |
 | `STOP_ON_DEATH` | `1` | `0` continues after a death in standalone play. V3 and benchmarks force `1` |

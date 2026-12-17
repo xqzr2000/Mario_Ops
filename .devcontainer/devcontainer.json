@@ -82,6 +82,12 @@
     "secrets": {
         "OPENAI_API_KEY": {
             "description": "OpenAI API key used by Mario_OpenAI. Not needed for train.py or play.py -- leave it unset and that project simply exits with a clear message."
+        },
+        "DEEPSEEK_API_KEY": {
+            "description": "Optional. DeepSeek API key for Mario_OpenAI runs with MODEL_PROVIDER=deepseek (deepseek-flash)."
+        },
+        "ZAI_API_KEY": {
+            "description": "Optional. Z.ai API key for Mario_OpenAI runs with MODEL_PROVIDER=zai (glm-5.3-flash)."
         }
     },
 
