@@ -36,6 +36,10 @@ venv/
 # immutable, so a stray 200 MB gameplay clip is 200 MB in every clone
 # forever, even after a later `git rm`.
 *.mp4
+# ...except the short recording of each bundled Mario_OpenAI run (about
+# 0.1-0.2 MB at 256x240 / 15 fps). tools/bundle_runs.py refuses any file
+# over 5 MB, so a long clip can't slip in this way.
+!Mario_OpenAI/experiments/*/run_*/run.mp4
 *.avi
 *.mov
 *.gif

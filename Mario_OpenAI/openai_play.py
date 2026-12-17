@@ -87,20 +87,20 @@ def after_step(env, action, frames_rgb, meta, ctx, label_suffix=""):
 
 def run_segment(env, action, frames, frames_rgb, meta, ctx):
     info = ctx["info"]
-    memory = ctx.get("memory")
-    positions = [(int(info["x_pos"]), int(info["y_pos"]))] if memory else []
+    moves = ctx.get("moves")
+    positions = [(int(info["x_pos"]), int(info["y_pos"]))] if moves else []
     done = False
     for _ in range(frames):
         _, _, done, info = env.step(action)
         ctx["frame"] += 1
         ctx["info"] = info
         after_step(env, action, frames_rgb, meta, ctx)
-        if memory:
+        if moves:
             positions.append((int(info["x_pos"]), int(info["y_pos"])))
         if done or info.get("flag_get", False) or ctx["frame"] >= config.MAX_FRAMES:
             break
-    if memory:
-        memory.record(ctx["decision"], ACTION_NAMES[action], positions)
+    if moves:
+        moves.record(ctx["decision"], ACTION_NAMES[action], positions)
     return done, info
 
 
@@ -136,26 +136,33 @@ def land(env, frames_rgb, meta, ctx):
 
 
 def main() -> None:
-    if not os.environ.get("OPENAI_API_KEY"):
+    if not os.environ.get(config.API_KEY_ENV):
         sys.exit(
-            "OPENAI_API_KEY is not set. Add it as a Codespaces secret or local "
-            "environment variable; do not commit it."
+            f"{config.API_KEY_ENV} is not set (MODEL_PROVIDER={config.PROVIDER}). "
+            "Add it as a Codespaces secret or local environment variable; "
+            "do not commit it."
         )
 
     agent = OpenAIMarioAgent()
     env = build_raw_env()
     observer = TemporalObservationBuffer()
 
-    print(f"[openai] model: {agent.model} (Responses API / Structured Outputs)")
-    print(f"[openai] starting {config.ENV_NAME} (v{config.HARNESS_VERSION})")
-    if agent.memory:
-        print("[v3] one life, empty memory, no scripted recovery")
+    api = (
+        "Responses API / Structured Outputs"
+        if agent.api_style == "responses"
+        else "Chat Completions / JSON mode + local schema check"
+    )
+    print(f"[{agent.provider}] model: {agent.model} ({api})")
+    print(f"[{agent.provider}] starting {config.ENV_NAME} (v{config.HARNESS_VERSION})")
+    if agent.v3:
+        notes = "empty in-game notes" if agent.notes else "in-game notes OFF"
+        print(f"[v3] one life, {notes}, measured movement log, no scripted recovery")
     print(
-        f"[openai] temporal vision: {config.TEMPORAL_FRAMES} frames, "
+        f"[{agent.provider}] temporal vision: {config.TEMPORAL_FRAMES} frames, "
         f"sample every {config.TEMPORAL_SAMPLE_EVERY_N_FRAMES} NES frames"
     )
     print(
-        f"[openai] budget: {config.MAX_DECISIONS} decisions, "
+        f"[{agent.provider}] budget: {config.MAX_DECISIONS} decisions, "
         f"{config.MAX_FRAMES} NES frames\n"
     )
 
@@ -170,7 +177,7 @@ def main() -> None:
     decision_log = []
     prev_x = int(info.get("x_pos", 0))
     ctx["max_x"] = prev_x
-    ctx["memory"] = agent.memory
+    ctx["moves"] = agent.moves
     prev_plan_str = None
     prev_frames = 0
     landing_frames = 0
@@ -205,7 +212,7 @@ def main() -> None:
         observation_packet = observer.packet(ctx["frame"], env.unwrapped.screen)
         observation_frames = [frame_no for frame_no, _ in observation_packet]
 
-        if agent.memory is None and stuck >= config.STUCK_FALLBACK_AFTER:
+        if not agent.v3 and stuck >= config.STUCK_FALLBACK_AFTER:
             proposed_plan = [(6, 16), (3, 30), (4, 28)]
             plan = proposed_plan
             note = "SCRIPTED UNSTICK (no API call)"
@@ -221,6 +228,7 @@ def main() -> None:
             raw = None
             response_id = None
             telemetry = None
+            note_update = None
             print(f"  {note}: {describe_plan(plan)}")
             stuck = 0
         else:
@@ -240,6 +248,7 @@ def main() -> None:
             raw = result["raw"]
             response_id = result["response_id"]
             telemetry = result["telemetry"]
+            note_update = result["note_update"]
 
             print(f"  model -> {describe_plan(plan)}")
             if proposed_plan != plan:
@@ -269,6 +278,7 @@ def main() -> None:
                         "effective_reobserve_after": effective_horizon,
                         "proposed_plan": proposed_plan,
                         "executed_plan": plan,
+                        "note_update": note_update,
                     }
                 )
 
@@ -291,7 +301,7 @@ def main() -> None:
 
         prev_frames = ctx["frame"] - frames_before
         new_x = int(info.get("x_pos", 0))
-        if agent.memory:
+        if agent.v3:
             # Death or a frame limit can interrupt the last segment.
             plan = truncate_plan(plan, prev_frames)
             if config.SAVE_TRACE:
@@ -300,6 +310,7 @@ def main() -> None:
         decision_log.append(
             {
                 "decision": decision,
+                "nes_frame": frames_before,
                 "x_before": x_pos,
                 "x_after": new_x,
                 "dx": new_x - x_pos,
@@ -318,6 +329,7 @@ def main() -> None:
                 ],
                 "frames_executed": prev_frames,
                 "note": note,
+                "note_update": note_update,
             }
         )
 
@@ -331,7 +343,7 @@ def main() -> None:
 
         if done:
             stop_reason = "died" if not info.get("flag_get") else "level complete"
-            print(f"\n[openai] episode ended ({stop_reason}) at x={new_x}")
+            print(f"\n[{agent.provider}] episode ended ({stop_reason}) at x={new_x}")
             if config.STOP_ON_DEATH:
                 break
             env.reset()
@@ -364,13 +376,20 @@ def main() -> None:
 
     summary = {
         "harness_version": config.HARNESS_VERSION,
-        "memory_updates": agent.memory.updates if agent.memory else 0,
+        # In-game notes: on/off, how many changes, every change with its
+        # decision and NES frame, and the notes as they stood at the end.
+        "game_notes": agent.notes is not None,
+        "note_updates": agent.notes.updates if agent.notes else 0,
+        "note_history": agent.notes.history if agent.notes else [],
+        "final_notes": agent.notes.snapshot() if agent.notes else {},
         "run_dir": str(run_dir),
         "env": config.ENV_NAME,
+        "provider": agent.provider,
         "model": agent.model,
-        "api_style": "responses",
-        "structured_outputs": True,
-        "reasoning_effort": config.OPENAI_REASONING_EFFORT or None,
+        "api_style": agent.api_style,
+        "structured_outputs": agent.api_style == "responses",
+        "format_retries": agent.format_retries,
+        "reasoning_effort": config.REASONING_EFFORT or None,
         "screen_upscale": config.SCREEN_UPSCALE,
         "image_detail": config.IMAGE_DETAIL,
         "temporal_frames": config.TEMPORAL_FRAMES,
@@ -391,7 +410,7 @@ def main() -> None:
         "max_x_position": ctx["max_x"],
         "max_decisions": config.MAX_DECISIONS,
         "max_frames": config.MAX_FRAMES,
-        "max_output_tokens": config.OPENAI_MAX_OUTPUT_TOKENS,
+        "max_output_tokens": config.MAX_OUTPUT_TOKENS,
         "stop_on_death": config.STOP_ON_DEATH,
         "land_before_deciding": config.LAND_BEFORE_DECIDING,
         "landings": landings,

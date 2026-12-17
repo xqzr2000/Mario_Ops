@@ -1,7 +1,12 @@
 """Run the Mario_OpenAI harness repeatedly and aggregate noisy outcomes.
 
-Example:
+Examples:
     python benchmark.py --compare --runs 5 --baseline-model gpt-6-astra
+    HARNESS_VERSION=3 GAME_NOTES=0 python benchmark.py --runs 3
+    MODEL_PROVIDER=deepseek HARNESS_VERSION=3 python benchmark.py --runs 3
+
+Provider, notes on/off and the other settings come from the environment,
+exactly as for openai_play.py, and are recorded in the report.
 """
 
 from __future__ import annotations
@@ -90,7 +95,9 @@ def aggregate_runs(rows: list[dict], profile: Profile, runs: int, budget: int) -
         "created_at": datetime.now().isoformat(),
         "requested_runs": runs,
         "successful_runs": len(rows),
+        "provider": config.PROVIDER,
         "model": profile.model,
+        "game_notes": config.GAME_NOTES if config.HARNESS_VERSION == 3 else None,
         "max_decisions": budget,
         "reasoning_effort": profile.effort,
         "stateful_turns": profile.turns,
@@ -121,7 +128,7 @@ def aggregate_runs(rows: list[dict], profile: Profile, runs: int, budget: int) -
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", type=int, default=5, help="attempts per profile")
-    parser.add_argument("--model", default=config.OPENAI_MODEL)
+    parser.add_argument("--model", default=config.MODEL)
     parser.add_argument("--max-decisions", type=int, default=config.MAX_DECISIONS)
     parser.add_argument("--reasoning-effort")
     parser.add_argument("--stateful-turns", type=int)
@@ -145,15 +152,15 @@ def main() -> None:
             Profile(
                 "single",
                 args.model,
-                config.OPENAI_REASONING_EFFORT
+                config.REASONING_EFFORT
                 if args.reasoning_effort is None
                 else args.reasoning_effort,
                 config.TEMPORAL_FRAMES,
                 config.STATEFUL_TURNS if args.stateful_turns is None else args.stateful_turns,
             )
         ]
-    if not os.environ.get("OPENAI_API_KEY"):
-        parser.error("set OPENAI_API_KEY before benchmarking")
+    if not os.environ.get(config.API_KEY_ENV):
+        parser.error(f"set {config.API_KEY_ENV} before benchmarking")
 
     output = (
         Path(args.output)
@@ -165,9 +172,13 @@ def main() -> None:
     for profile in profiles:
         env = dict(
             os.environ,
+            # New and legacy names, so either spelling in the caller's
+            # environment is overridden by the profile.
+            MODEL=profile.model,
             OPENAI_MODEL=profile.model,
             STOP_ON_DEATH="1",
             MAX_DECISIONS=str(args.max_decisions),
+            REASONING_EFFORT=profile.effort,
             OPENAI_REASONING_EFFORT=profile.effort,
             TEMPORAL_FRAMES=str(profile.frames),
             STATEFUL_TURNS=str(profile.turns),
