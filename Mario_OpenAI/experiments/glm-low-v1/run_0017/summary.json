@@ -1,0 +1,1168 @@
+{
+  "harness_version": 3,
+  "game_notes": true,
+  "note_updates": 2,
+  "note_history": [
+    {
+      "decision": 5,
+      "nes_frame": 138,
+      "slot": 1,
+      "change": "write",
+      "text": "Right+B run = 3px/f on ground. Jump with A+B clears goombas; full arc ~70f, dx ~+130."
+    },
+    {
+      "decision": 20,
+      "nes_frame": 292,
+      "slot": 2,
+      "change": "write",
+      "text": "A+B held at jump start gives shorter arc than expected; releases at apex ~28f. Full A+B arc dx~150, can clear pipe gap."
+    }
+  ],
+  "final_notes": {
+    "1": "Right+B run = 3px/f on ground. Jump with A+B clears goombas; full arc ~70f, dx ~+130.",
+    "2": "A+B held at jump start gives shorter arc than expected; releases at apex ~28f. Full A+B arc dx~150, can clear pipe gap."
+  },
+  "run_dir": "runs/run_0017",
+  "env": "SuperMarioBros-1-1-v0",
+  "provider": "zai",
+  "model": "glm-5.3-flash",
+  "api_style": "chat",
+  "structured_outputs": false,
+  "format_retries": 0,
+  "reasoning_effort": "low",
+  "screen_upscale": 3,
+  "image_detail": "high",
+  "temporal_frames": 3,
+  "temporal_sample_every_n_frames": 6,
+  "stateful_turns": 0,
+  "decisions": 24,
+  "api_calls": 24,
+  "failed_calls": 0,
+  "input_tokens": 75132,
+  "cached_input_tokens": 0,
+  "cache_write_tokens": 0,
+  "output_tokens": 3617,
+  "reasoning_tokens": 1567,
+  "estimated_cost_usd": 0.013078,
+  "api_seconds": 102.87,
+  "thinking": true,
+  "seconds_per_call": 4.29,
+  "reasoning_tokens_per_call": 65,
+  "nes_frames": 332,
+  "game_seconds": 5.533,
+  "max_x_position": 789,
+  "max_decisions": 160,
+  "max_frames": 9000,
+  "max_output_tokens": 32000,
+  "stop_on_death": true,
+  "land_before_deciding": false,
+  "landings": 0,
+  "landing_frames": 0,
+  "land_y_samples": [],
+  "captured_frames": 83,
+  "final_x_position": 789,
+  "flag_get": false,
+  "stop_reason": "died",
+  "video_fps": 15,
+  "capture_every_n_frames": 4,
+  "decision_log": [
+    {
+      "decision": 1,
+      "nes_frame": 1,
+      "x_before": 40,
+      "x_after": 103,
+      "dx": 63,
+      "observation_frames": [
+        1
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "none",
+        "hazard_distance": "none",
+        "risk": "low"
+      },
+      "confidence": 0.95,
+      "requested_reobserve_after": 50,
+      "effective_reobserve_after": 50,
+      "proposed_plan": [
+        {
+          "action": 1,
+          "action_name": "right",
+          "frames": 50
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 1,
+          "action_name": "right",
+          "frames": 50
+        }
+      ],
+      "frames_executed": 50,
+      "note": "Start of 1-1, run right toward first blocks.",
+      "note_update": null
+    },
+    {
+      "decision": 2,
+      "nes_frame": 51,
+      "x_before": 103,
+      "x_after": 165,
+      "dx": 62,
+      "observation_frames": [
+        43,
+        49,
+        51
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "none",
+        "hazard_distance": "far",
+        "risk": "low"
+      },
+      "confidence": 0.95,
+      "requested_reobserve_after": 35,
+      "effective_reobserve_after": 35,
+      "proposed_plan": [
+        {
+          "action": 2,
+          "action_name": "right+A",
+          "frames": 10
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 25
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 2,
+          "action_name": "right+A",
+          "frames": 10
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 25
+        }
+      ],
+      "frames_executed": 35,
+      "note": "Continue right toward question block; check for goomba near block.",
+      "note_update": null
+    },
+    {
+      "decision": 3,
+      "nes_frame": 86,
+      "x_before": 165,
+      "x_after": 282,
+      "dx": 117,
+      "observation_frames": [
+        75,
+        81,
+        86
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "none",
+        "hazard_distance": "far",
+        "risk": "low"
+      },
+      "confidence": 0.9,
+      "requested_reobserve_after": 40,
+      "effective_reobserve_after": 40,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 40
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 40
+        }
+      ],
+      "frames_executed": 40,
+      "note": "Run right, jump gaps when they appear.",
+      "note_update": null
+    },
+    {
+      "decision": 4,
+      "nes_frame": 126,
+      "x_before": 282,
+      "x_after": 318,
+      "dx": 36,
+      "observation_frames": [
+        116,
+        122,
+        126
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "enemy",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.7,
+      "requested_reobserve_after": 30,
+      "effective_reobserve_after": 12,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 6
+        },
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 25
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 15
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 6
+        },
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 6
+        }
+      ],
+      "frames_executed": 12,
+      "note": "Goomba ahead on ground; running at ~2.9px/f. Jump over it with run+jump.",
+      "note_update": null
+    },
+    {
+      "decision": 5,
+      "nes_frame": 138,
+      "x_before": 318,
+      "x_after": 342,
+      "dx": 24,
+      "observation_frames": [
+        126,
+        132,
+        138
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "enemy",
+        "hazard_distance": "immediate",
+        "risk": "low"
+      },
+      "confidence": 0.85,
+      "requested_reobserve_after": 40,
+      "effective_reobserve_after": 8,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 40
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 8
+        }
+      ],
+      "frames_executed": 8,
+      "note": "Jump cleared goomba; run speed ~3px/f while holding B on ground.",
+      "note_update": {
+        "decision": 5,
+        "nes_frame": 138,
+        "slot": 1,
+        "change": "write",
+        "text": "Right+B run = 3px/f on ground. Jump with A+B clears goombas; full arc ~70f, dx ~+130."
+      }
+    },
+    {
+      "decision": 6,
+      "nes_frame": 146,
+      "x_before": 342,
+      "x_after": 372,
+      "dx": 30,
+      "observation_frames": [
+        138,
+        144,
+        146
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "enemy",
+        "hazard_distance": "near",
+        "risk": "low"
+      },
+      "confidence": 0.8,
+      "requested_reobserve_after": 30,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 20
+        },
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 12
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 20
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "landing from block-bump jump; goomba ahead, then pipe",
+      "note_update": null
+    },
+    {
+      "decision": 7,
+      "nes_frame": 156,
+      "x_before": 372,
+      "x_after": 408,
+      "dx": 36,
+      "observation_frames": [
+        146,
+        152,
+        156
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "pipe",
+        "hazard_distance": "near",
+        "risk": "low"
+      },
+      "confidence": 0.85,
+      "requested_reobserve_after": 30,
+      "effective_reobserve_after": 12,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 8
+        },
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 20
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 30
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 8
+        },
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 4
+        }
+      ],
+      "frames_executed": 12,
+      "note": "Approach pipe at run speed, then jump with A+B to clear it.",
+      "note_update": null
+    },
+    {
+      "decision": 8,
+      "nes_frame": 168,
+      "x_before": 408,
+      "x_after": 438,
+      "dx": 30,
+      "observation_frames": [
+        156,
+        162,
+        168
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "pipe",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.8,
+      "requested_reobserve_after": 30,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 16
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 30
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Approaching tall pipe while airborne; jump to clear it.",
+      "note_update": null
+    },
+    {
+      "decision": 9,
+      "nes_frame": 178,
+      "x_before": 438,
+      "x_after": 468,
+      "dx": 30,
+      "observation_frames": [
+        168,
+        174,
+        178
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "pipe",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.8,
+      "requested_reobserve_after": 25,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 30
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Descending right of pipe; land and keep running.",
+      "note_update": null
+    },
+    {
+      "decision": 10,
+      "nes_frame": 188,
+      "x_before": 468,
+      "x_after": 498,
+      "dx": 30,
+      "observation_frames": [
+        178,
+        184,
+        188
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "none",
+        "hazard_distance": "none",
+        "risk": "low"
+      },
+      "confidence": 0.85,
+      "requested_reobserve_after": 30,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 30
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Landing from jump; run right and continue toward flag.",
+      "note_update": null
+    },
+    {
+      "decision": 11,
+      "nes_frame": 198,
+      "x_before": 498,
+      "x_after": 528,
+      "dx": 30,
+      "observation_frames": [
+        188,
+        194,
+        198
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "pipe",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.6,
+      "requested_reobserve_after": 10,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 12
+        },
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 12
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 16
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Falling between pipes; tall pipe ~60px ahead. Clear it with A+B running jump after landing.",
+      "note_update": null
+    },
+    {
+      "decision": 12,
+      "nes_frame": 208,
+      "x_before": 528,
+      "x_after": 564,
+      "dx": 36,
+      "observation_frames": [
+        198,
+        204,
+        208
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "enemy",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.8,
+      "requested_reobserve_after": 14,
+      "effective_reobserve_after": 12,
+      "proposed_plan": [
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 10
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        },
+        {
+          "action": 0,
+          "action_name": "NOOP",
+          "frames": 5
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 10
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 2
+        }
+      ],
+      "frames_executed": 12,
+      "note": "Goomba near big pipe edge; jump over it, then hop onto tall pipe.",
+      "note_update": null
+    },
+    {
+      "decision": 13,
+      "nes_frame": 220,
+      "x_before": 564,
+      "x_after": 594,
+      "dx": 30,
+      "observation_frames": [
+        208,
+        214,
+        220
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "pipe",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.7,
+      "requested_reobserve_after": 20,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        },
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 12
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 20
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Falling after jump; tall pipe ahead. Land, then A+B jump over it.",
+      "note_update": null
+    },
+    {
+      "decision": 14,
+      "nes_frame": 230,
+      "x_before": 594,
+      "x_after": 624,
+      "dx": 30,
+      "observation_frames": [
+        220,
+        226,
+        230
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "pipe",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.7,
+      "requested_reobserve_after": 12,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 12
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Falling toward tall pipe; hold right to land on pipe top, then reobserve for goomba.",
+      "note_update": null
+    },
+    {
+      "decision": 15,
+      "nes_frame": 240,
+      "x_before": 624,
+      "x_after": 660,
+      "dx": 36,
+      "observation_frames": [
+        230,
+        236,
+        240
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "enemy",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.8,
+      "requested_reobserve_after": 40,
+      "effective_reobserve_after": 12,
+      "proposed_plan": [
+        {
+          "action": 2,
+          "action_name": "right+A",
+          "frames": 1
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 18
+        },
+        {
+          "action": 2,
+          "action_name": "right+A",
+          "frames": 35
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 2,
+          "action_name": "right+A",
+          "frames": 1
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 11
+        }
+      ],
+      "frames_executed": 12,
+      "note": "Standing on first pipe; goomba approaching from right. Jump over it, then hop the tall pipe.",
+      "note_update": null
+    },
+    {
+      "decision": 16,
+      "nes_frame": 252,
+      "x_before": 660,
+      "x_after": 690,
+      "dx": 30,
+      "observation_frames": [
+        240,
+        246,
+        252
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "pipe",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.7,
+      "requested_reobserve_after": 25,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 18
+        },
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 12
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 20
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Airborne mid-jump at 3px/f run speed; tall pipe ahead, need to clear it or land and re-jump.",
+      "note_update": null
+    },
+    {
+      "decision": 17,
+      "nes_frame": 262,
+      "x_before": 690,
+      "x_after": 720,
+      "dx": 30,
+      "observation_frames": [
+        252,
+        258,
+        262
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "pipe",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.7,
+      "requested_reobserve_after": 30,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 14
+        },
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 12
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 20
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Landing between pipes, goombas near tall pipe ahead.",
+      "note_update": null
+    },
+    {
+      "decision": 18,
+      "nes_frame": 272,
+      "x_before": 720,
+      "x_after": 722,
+      "dx": 2,
+      "observation_frames": [
+        262,
+        268,
+        272
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "pipe",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.8,
+      "requested_reobserve_after": 30,
+      "effective_reobserve_after": 12,
+      "proposed_plan": [
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 10
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 40
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 10
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 2
+        }
+      ],
+      "frames_executed": 12,
+      "note": "Tall pipe ~50px ahead; jump A+B while running now to clear it, watch goombas beyond.",
+      "note_update": null
+    },
+    {
+      "decision": 19,
+      "nes_frame": 284,
+      "x_before": 722,
+      "x_after": 725,
+      "dx": 3,
+      "observation_frames": [
+        272,
+        278,
+        284
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "pipe",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.7,
+      "requested_reobserve_after": 22,
+      "effective_reobserve_after": 8,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 22
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 8
+        }
+      ],
+      "frames_executed": 8,
+      "note": "Jump apex near tall pipe top; must clear or land on pipe before descending goombas.",
+      "note_update": null
+    },
+    {
+      "decision": 20,
+      "nes_frame": 292,
+      "x_before": 725,
+      "x_after": 734,
+      "dx": 9,
+      "observation_frames": [
+        284,
+        290,
+        292
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "pipe",
+        "hazard_distance": "immediate",
+        "risk": "medium"
+      },
+      "confidence": 0.7,
+      "requested_reobserve_after": 18,
+      "effective_reobserve_after": 8,
+      "proposed_plan": [
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 14
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 26
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 8
+        }
+      ],
+      "frames_executed": 8,
+      "note": "Descending at left edge of tall pipe; may clip pipe side. Jump now to clear onto/over pipe.",
+      "note_update": {
+        "decision": 20,
+        "nes_frame": 292,
+        "slot": 2,
+        "change": "write",
+        "text": "A+B held at jump start gives shorter arc than expected; releases at apex ~28f. Full A+B arc dx~150, can clear pipe gap."
+      }
+    },
+    {
+      "decision": 21,
+      "nes_frame": 300,
+      "x_before": 734,
+      "x_after": 750,
+      "dx": 16,
+      "observation_frames": [
+        292,
+        298,
+        300
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "pipe",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.7,
+      "requested_reobserve_after": 15,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 12
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        },
+        {
+          "action": 0,
+          "action_name": "NOOP",
+          "frames": 8
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Airborne above tall pipe, descending; hold right+B to clear it and land beyond.",
+      "note_update": null
+    },
+    {
+      "decision": 22,
+      "nes_frame": 310,
+      "x_before": 750,
+      "x_after": 764,
+      "dx": 14,
+      "observation_frames": [
+        300,
+        306,
+        310
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "pipe",
+        "hazard_distance": "immediate",
+        "risk": "medium"
+      },
+      "confidence": 0.8,
+      "requested_reobserve_after": 28,
+      "effective_reobserve_after": 8,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 8
+        },
+        {
+          "action": 0,
+          "action_name": "NOOP",
+          "frames": 20
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 8
+        }
+      ],
+      "frames_executed": 8,
+      "note": "Aiming to land on the tall pipe, then jump from it over the goombas.",
+      "note_update": null
+    },
+    {
+      "decision": 23,
+      "nes_frame": 318,
+      "x_before": 764,
+      "x_after": 782,
+      "dx": 18,
+      "observation_frames": [
+        310,
+        316,
+        318
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "enemy",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.7,
+      "requested_reobserve_after": 40,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 16
+        },
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 25
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 15
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Landing past tall pipe; goombas just ahead near hill. Land then jump over them.",
+      "note_update": null
+    },
+    {
+      "decision": 24,
+      "nes_frame": 328,
+      "x_before": 782,
+      "x_after": 789,
+      "dx": 7,
+      "observation_frames": [
+        318,
+        324,
+        328
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "enemy",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.8,
+      "requested_reobserve_after": 14,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 0,
+          "action_name": "NOOP",
+          "frames": 5
+        },
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 12
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 20
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 0,
+          "action_name": "NOOP",
+          "frames": 4
+        }
+      ],
+      "frames_executed": 4,
+      "note": "Descending past pipe; goombas directly below ahead. Land then immediately A+B jump over the pair.",
+      "note_update": null
+    }
+  ],
+  "created_at": "2026-12-18T05:10:31.548066"
+}
