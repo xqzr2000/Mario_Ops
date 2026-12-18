@@ -12,7 +12,13 @@ my eye in the faster game was a jump that failed. Mario ran off a ledge,
 pressed A too late, then recovered on the stairs. [Astra wrote down what
 went wrong](#what-astra-wrote-during-one-life) while it was still playing.
 
+Then I tested whether the notes were the reason. In [21 more
+games](#did-the-notes-matter-21-more-games) they weren't. Astra reached the
+flag about as often without them, and two smaller vision models never
+reached it, with or without notes.
+
 [Six attempts](#six-lives-in-world-1-1) · [Results and cost](#results-and-cost) ·
+[21 more games](#did-the-notes-matter-21-more-games) ·
 [Try it in Codespaces](#try-gpt-63-astra) · [How V3 works](#how-v3-works)
 
 ## Six lives in World 1-1
@@ -20,8 +26,11 @@ went wrong](#what-astra-wrote-during-one-life) while it was still playing.
 These short loops show the closing seconds of each recording. The emulator
 reports `flag_get` on contact, so a winning video ends before the flag
 slides down. Times below measure gameplay at 60 frames per second. The
-emulator pauses while Astra answers. Check [GitHub Releases](https://github.com/xqzr2000/Mario_Ops/releases)
-for published recordings.
+emulator pauses while Astra answers. The full recordings are in
+[Mario_Assets](../Mario_Assets/): [Run 1](../Mario_Assets/openai-run1.mp4) ·
+[Run 2](../Mario_Assets/openai-run2.mp4) · [Run 3](../Mario_Assets/openai-run3.mp4) ·
+[Run 4](../Mario_Assets/openai-run4.mp4) · [Run 5](../Mario_Assets/openai-run5.mp4) ·
+[Run 6](../Mario_Assets/openai-run6.mp4).
 
 ### Runs 1 and 2 · Where will Mario land?
 
@@ -112,8 +121,116 @@ reason to check `completion_rate` alongside `past_20s_rate`.
 **Across all six recordings**, V2 finished 0 of 2 and V3 finished 2 of 4,
 including the standalone Run 3. This is a small sample. V3 also changed the
 prompt, movement history and recovery behavior. Run 1 had a smaller budget.
-To measure memory's effect, the next comparison would hold all of those
-settings fixed and vary only whether the notes return in the next prompt.
+So I held all of that fixed and changed one thing at a time. That's the
+next section.
+
+## Did the notes matter? 21 more games
+
+Runs 5 and 6 had notes, but V3 also changed the prompt, added the movement
+log and dropped V2's scripted recovery. So I played three games for each
+setup with Astra at the same settings: V3 with notes, V3 without, and V2.
+Then I kept V3 and swapped in two smaller vision models, DeepSeek
+`deepseek-flash` and Z.ai `glm-5.3-flash`, to see whether the model was
+what mattered. Every game started from nothing ([why one game can't help
+the next](#can-one-game-help-the-next)).
+
+| Model | Harness | Thinking | Flags | Mean final x | Time per call | Reasoning tokens per call | Cost per game |
+| --- | --- | --- | :---: | ---: | ---: | ---: | ---: |
+| GPT-6.3 Astra | V3 + in-game notes | high | **2 of 3** | 2,703 | 5.0 s | 57 | $3.17 |
+| GPT-6.3 Astra | V3, notes off | high | **1 of 3** | 1,931 | 4.8 s | 64 | $1.99 |
+| GPT-6.3 Astra | V2 | high | **2 of 3** | 2,766 | 3.7 s | 32 | $3.15 |
+| `deepseek-flash` | V3 + in-game notes | low | 0 of 3 | 705 | 16.2 s | 3,472 | $0.17 |
+| `deepseek-flash` | V3, notes off | low | 0 of 3 | 807 | 9.1 s | 2,165 | $0.09 |
+| `glm-5.3-flash` | V3 + in-game notes | low | 0 of 3 | 637 | 4.3 s | 76 | $0.01 |
+| `glm-5.3-flash` | V3, notes off | low | 0 of 3 | 1,108 | 4.0 s | 53 | $0.03 |
+
+Time per call is the median of the three games' averages. Reasoning tokens
+are averaged over every call in the three games. Costs are the harness's
+estimates. Each game's video, summary and decision-by-decision trace are in
+[astra-notes-v1](experiments/astra-notes-v1/),
+[v2-baseline-v1](experiments/v2-baseline-v1/),
+[deepseek-low-v1](experiments/deepseek-low-v1/) and
+[glm-low-v1](experiments/glm-low-v1/).
+
+**The notes didn't measurably help.** Two flags in three games with notes
+and one without is well within what chance alone produces. They didn't
+rescue the smaller models either. GLM's mean final x was lower with notes
+than without. In one game (run_0011) DeepSeek changed its notes 54 times,
+then ran off the edge of the first pit.
+
+**Neither did the rest of V3.** At the same high settings, V2 reached the
+flag in 2 of 3 games. The earlier 0 of 2 was just two games, and Run 1 of
+those used low effort and a smaller budget.
+V2 also plans in pixels from the screenshots alone ("Pit starts about 51 px
+ahead and spans 32 px"), so the movement log wasn't the key. To be fair to
+V3, both V2 flags had help from V2's scripted unstick routine, which climbed
+the final staircase for Astra in run_0008. V3 has to get itself out.
+
+**The model did.** Astra reached the flag in 5 of 9 games across the three
+setups. The two smaller models, on the same V3 harness, reached it 0 of 12
+times. Fisher's exact test puts that at p ≈ 0.006. The samples are small,
+and pooling Astra's three setups is fair only because they didn't differ.
+Thinking time doesn't explain the gap. GLM thought about as much as Astra
+per decision, and DeepSeek about 50 times more.
+
+### How long each model thinks
+
+I first ran DeepSeek at its maximum thinking setting. It took about 70
+seconds per decision, against Astra's 4–5. Once it spent its whole
+32,000-token output budget thinking and never answered. A 20-second level
+that takes hours to play isn't a fair comparison, so both smaller models
+ran at their lightest setting, `low`. GLM then matched Astra almost exactly.
+DeepSeek still wrote thousands of reasoning tokens per decision. Each call
+prints `speed: … s, … reasoning tokens`, and every summary records both.
+
+### Where Mario dies
+
+Every model died at the same few places. Astra never found a new way to
+die: each of its four deaths was at a spot where another game died too.
+
+| Where | What's there | Deaths in the 21 games |
+| --- | --- | --- |
+| x ≈ 306–312 | The first Goomba | DeepSeek ×2, GLM ×1 |
+| x ≈ 675–683 | The Goomba between the first pipes | Astra ×1, DeepSeek ×2, GLM ×1 |
+| x ≈ 789–856 | The tall pipe and the Goombas around it | GLM ×3 |
+| x ≈ 1,127 and 1,431 | The first two pits | DeepSeek ×2 |
+| x ≈ 1,786–1,792 | A pair of Goombas after the second pit | Astra ×1, GLM ×1 |
+| x ≈ 1,955–1,977 | The Goombas below the single brick | Astra ×2 (one in V2) |
+
+The first six games add three more: Run 3 at x = 678, Run 1 at 1,799 and
+Run 2 at 1,957. Two of the deaths at the first Goomba had the same cause.
+The model rated the risk low, so the harness let Mario run 40–50 frames
+without looking, and he ran straight into it. The harness trusts each
+model's own risk rating to decide how long to wait before looking again.
+That works for Astra but not for models that misjudge the risk.
+
+### What in-game notes are
+
+During one game the model keeps up to six short notes (180 characters each)
+about how this level and its controls behave, such as how far a jump
+carries or what just killed Mario. It reads them before every decision,
+may rewrite one at a time, and loses them all when the game ends. They
+aren't "short-term memory", which in machine learning suggests an LSTM,
+and they aren't episodic memory, which carries from one game to the next.
+The notes never leave the game they were written in.
+
+### Can one game help the next?
+
+No. Every request opens with the same instructions and output schema. The
+provider keeps the model's internal working for that shared opening, its KV
+cache, so it doesn't have to read it again. That's the `2404 cached` in the
+logs. The cache holds only what the model computed from that fixed text,
+never what it answered, and the model's weights don't change between games.
+Everything that changes (the screenshots, Mario's position, the movement
+log, the notes) comes after the shared opening, so none of it is reused.
+The logs agree: run_0004 reached the flag with no cached tokens, and
+run_0005 died with 4,721.
+
+What Astra carries is limited to one game: the movement log and the
+in-game notes, wiped when the game ends. Nothing in `experiments/` is read
+back. Games still differ, because of sampling randomness and tiny
+floating-point differences between servers. That's why each setting runs
+three times.
 
 ## Try GPT-6.3 Astra
 

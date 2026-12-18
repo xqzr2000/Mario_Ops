@@ -11,6 +11,8 @@ thinks never show up in a video.
 | `comparison.png` | Poster: every panel finished |
 | `ddqn.png`, `astra-notes-off.png`, `astra-notes-on.png` | One still per panel at its decisive moment, with a play icon |
 | `ddqn.mp4`, `astra-notes-off.mp4`, `astra-notes-on.mp4` | Each panel on its own |
+| `Colab_FLAG_20260714.mp4` | The Double DQN's original flag run from Colab, the source of the left panel |
+| `openai-run1.mp4` … `openai-run6.mp4` | Astra's first six games, described in [Six lives in World 1-1](../Mario_OpenAI/README.md#six-lives-in-world-1-1) |
 
 The Astra panels show each arm's fastest flag from round
 [`astra-notes-v1`](../Mario_OpenAI/experiments/astra-notes-v1/): run 4 (notes
@@ -19,13 +21,12 @@ both, and the stat line under each panel covers all three runs of its arm.
 
 ## Rebuild
 
-`comparison.json` is the spec. The DDQN recording lives on the
-[`colab-ddqn-v1`](https://github.com/xqzr2000/Mario_Ops/releases/tag/colab-ddqn-v1)
-release, so download it first (it is git-ignored here):
+`comparison.json` is the spec. Every input is already in the repository:
+the Colab recording here and the Astra runs under
+[`experiments/astra-notes-v1`](../Mario_OpenAI/experiments/astra-notes-v1/).
 
 ```bash
 cd "$(git rev-parse --show-toplevel)/Mario_Assets"
-gh release download colab-ddqn-v1 -p Colab_FLAG_20260714.mp4
 pip install pillow
 python ../Mario_OpenAI/tools/make_comparison.py comparison.json --stills 5,12,end   # check first
 python ../Mario_OpenAI/tools/make_comparison.py comparison.json                     # then encode once
