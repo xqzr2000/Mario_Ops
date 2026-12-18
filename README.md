@@ -8,8 +8,24 @@ https://github.com/user-attachments/assets/9ceef986-0a53-4b0e-8ba7-20a554525b7f
 
 On the left is the Double DQN I trained for 18 hours in Colab. The other two
 are GPT-6.3 Astra, a general-purpose vision model with no Mario-specific
-training, playing its first and only life. I expected the notes to be
-the story. They weren't. **What 21 controlled games showed:**
+training, playing its first and only life.
+
+Astra writes two kinds of notes, and both come from how it plays. Each
+decision is a fresh API call: Astra gets the newest screenshots and a few
+measurements, answers in JSON, and keeps nothing afterwards. Every answer
+must include a one-line **decision note**, its read of the scene and its
+plan, such as *"Mario is rising above the first pipe. Extend the running
+jump to clear the Goomba…"* (run_0002, decision 11). That note is logged
+for me and never sent back. The **in-game notes** in the band under the
+right-hand panel are the only lessons that carry from one decision to the
+next. The harness gives Astra six slots of 180 characters, puts them into
+every prompt and wipes them when the game ends. They are plain words
+because the model answers in text, and text is what the harness passes
+back to it. The middle panel is the same model with the in-game notes
+switched off.
+
+I expected the notes to be the story. They weren't. **What 21 controlled
+games showed:**
 
 - **A general-purpose model can finish World 1-1 on its first life.** Astra
   reached the flag in **5 of 9** games.
