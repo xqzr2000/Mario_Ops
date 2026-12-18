@@ -1,0 +1,194 @@
+{
+  "harness_version": 3,
+  "game_notes": true,
+  "note_updates": 2,
+  "note_history": [
+    {
+      "decision": 2,
+      "nes_frame": 41,
+      "slot": 1,
+      "change": "write",
+      "text": "Right alone: walking, ~1.15 px/frame. First '?' block appears ~x470 ahead; jump when near."
+    },
+    {
+      "decision": 3,
+      "nes_frame": 91,
+      "slot": 1,
+      "change": "revise",
+      "text": "B-run ~1.74px/f. ? block at screen-x~620 when Mario x~170; block top y~79-ish. Jump under or hit from below; avoid mushroom trap timing."
+    }
+  ],
+  "final_notes": {
+    "1": "B-run ~1.74px/f. ? block at screen-x~620 when Mario x~170; block top y~79-ish. Jump under or hit from below; avoid mushroom trap timing."
+  },
+  "run_dir": "runs/run_0018",
+  "env": "SuperMarioBros-1-1-v0",
+  "provider": "zai",
+  "model": "glm-5.3-flash",
+  "api_style": "chat",
+  "structured_outputs": false,
+  "format_retries": 0,
+  "reasoning_effort": "low",
+  "screen_upscale": 3,
+  "image_detail": "high",
+  "temporal_frames": 3,
+  "temporal_sample_every_n_frames": 6,
+  "stateful_turns": 0,
+  "decisions": 3,
+  "api_calls": 3,
+  "failed_calls": 0,
+  "input_tokens": 7396,
+  "cached_input_tokens": 0,
+  "cache_write_tokens": 0,
+  "output_tokens": 298,
+  "reasoning_tokens": 42,
+  "estimated_cost_usd": 0.001258,
+  "api_seconds": 9.91,
+  "thinking": true,
+  "seconds_per_call": 3.3,
+  "reasoning_tokens_per_call": 14,
+  "nes_frames": 140,
+  "game_seconds": 2.333,
+  "max_x_position": 312,
+  "max_decisions": 160,
+  "max_frames": 9000,
+  "max_output_tokens": 32000,
+  "stop_on_death": true,
+  "land_before_deciding": false,
+  "landings": 0,
+  "landing_frames": 0,
+  "land_y_samples": [],
+  "captured_frames": 35,
+  "final_x_position": 312,
+  "flag_get": false,
+  "stop_reason": "died",
+  "video_fps": 15,
+  "capture_every_n_frames": 4,
+  "decision_log": [
+    {
+      "decision": 1,
+      "nes_frame": 1,
+      "x_before": 40,
+      "x_after": 86,
+      "dx": 46,
+      "observation_frames": [
+        1
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "none",
+        "hazard_distance": "none",
+        "risk": "low"
+      },
+      "confidence": 0.9,
+      "requested_reobserve_after": 40,
+      "effective_reobserve_after": 40,
+      "proposed_plan": [
+        {
+          "action": 1,
+          "action_name": "right",
+          "frames": 40
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 1,
+          "action_name": "right",
+          "frames": 40
+        }
+      ],
+      "frames_executed": 40,
+      "note": "",
+      "note_update": null
+    },
+    {
+      "decision": 2,
+      "nes_frame": 41,
+      "x_before": 86,
+      "x_after": 173,
+      "dx": 87,
+      "observation_frames": [
+        31,
+        37,
+        41
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "none",
+        "hazard_distance": "far",
+        "risk": "low"
+      },
+      "confidence": 0.9,
+      "requested_reobserve_after": 50,
+      "effective_reobserve_after": 50,
+      "proposed_plan": [
+        {
+          "action": 1,
+          "action_name": "right",
+          "frames": 50
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 1,
+          "action_name": "right",
+          "frames": 50
+        }
+      ],
+      "frames_executed": 50,
+      "note": "",
+      "note_update": {
+        "decision": 2,
+        "nes_frame": 41,
+        "slot": 1,
+        "change": "write",
+        "text": "Right alone: walking, ~1.15 px/frame. First '?' block appears ~x470 ahead; jump when near."
+      }
+    },
+    {
+      "decision": 3,
+      "nes_frame": 91,
+      "x_before": 173,
+      "x_after": 312,
+      "dx": 139,
+      "observation_frames": [
+        83,
+        89,
+        91
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "block",
+        "hazard_distance": "far",
+        "risk": "low"
+      },
+      "confidence": 0.8,
+      "requested_reobserve_after": 50,
+      "effective_reobserve_after": 50,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 50
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 49
+        }
+      ],
+      "frames_executed": 49,
+      "note": "Run toward ? block; jump under/over it once near.",
+      "note_update": {
+        "decision": 3,
+        "nes_frame": 91,
+        "slot": 1,
+        "change": "revise",
+        "text": "B-run ~1.74px/f. ? block at screen-x~620 when Mario x~170; block top y~79-ish. Jump under or hit from below; avoid mushroom trap timing."
+      }
+    }
+  ],
+  "created_at": "2026-12-18T05:10:43.224695"
+}
