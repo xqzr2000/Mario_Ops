@@ -1,4 +1,12 @@
-# Mario_OpenAI — gaming harness
+# Parked: a GamingAgent-style harness
+
+> **Not part of the results.** I built this before the V3 in-game notes and
+> never ran it with a real model. Every number in the
+> [Mario_OpenAI README](../README.md) comes from `openai_play.py` and
+> `benchmark.py`, not from this folder. It is kept here for reference. It
+> predates the switch to multiple model providers, and its offline self-test
+> passes 15 of 22 checks on current `main` (the 7 failures come from a
+> renamed config field, `OPENAI_API_STYLE` → `API_STYLE`).
 
 A perception → memory → reasoning harness around the same OpenAI vision
 agent `openai_play.py` runs, after the architecture of
@@ -24,11 +32,11 @@ NES ─► StateRecorder          RAM + screen history (no behaviour change)
 
 ```bash
 cd Mario_OpenAI
-python tools/harness_selftest.py            # offline, no key, no spend -- run this first
-python harness_play.py                      # preset "ram"
-HARNESS_PRESET=gamingagent python harness_play.py
-bash tools/harness_ablation.sh              # presets x 3 reps, summary table
-MODE=lessons bash tools/harness_ablation.sh # learning curve across attempts
+python gamingagent/selftest.py              # offline, no key, no spend -- run this first
+python gamingagent/harness_play.py          # preset "ram"
+HARNESS_PRESET=gamingagent python gamingagent/harness_play.py
+bash gamingagent/ablation.sh                # presets x 3 reps, summary table
+MODE=lessons bash gamingagent/ablation.sh   # learning curve across attempts
 ```
 
 ## Presets
@@ -41,7 +49,7 @@ MODE=lessons bash tools/harness_ablation.sh # learning curve across attempts
 | `full` | `ram` + cross-run lessons | ~1.1–1.3 | **no** |
 
 Any `HARNESS_*` variable overrides its preset's value, so single-knob
-ablations are one line: `HARNESS_PRESET=ram HARNESS_GUARD=0 python harness_play.py`.
+ablations are one line: `HARNESS_PRESET=ram HARNESS_GUARD=0 python gamingagent/harness_play.py`.
 
 ## Mapping from GamingAgent
 
@@ -142,10 +150,12 @@ prompt, so "why did it jump there" is answerable per decision.
 ## Files
 
 ```
-Mario_OpenAI/
-├─ harness_play.py            entry point (new)
-├─ HARNESS.md                 this file (new)
-├─ harness/                   (new)
+Mario_OpenAI/gamingagent/
+├─ harness_play.py            entry point
+├─ README.md                  this file
+├─ selftest.py                offline checks
+├─ ablation.sh                A/B runner
+├─ harness/
 │  ├─ settings.py             presets + HARNESS_* knobs
 │  ├─ ram_state.py            RAM → state, hazards, tile map, death cause
 │  ├─ recorder.py             gym wrapper: RAM/screen history
@@ -153,9 +163,6 @@ Mario_OpenAI/
 │  ├─ perception.py  memory.py  reasoning.py  guard.py
 │  ├─ llm.py                  one client, per-purpose usage, spend ceiling
 │  └─ prompts.py              harness prompt text
-└─ tools/
-   ├─ harness_selftest.py     offline checks (new)
-   └─ harness_ablation.sh     A/B runner (new)
 ```
 
 No new dependencies. Everything imports from the existing dev image.

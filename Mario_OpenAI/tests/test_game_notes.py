@@ -1,6 +1,6 @@
 """Offline V3 tests using the NES emulator and simulated API calls.
 
-Run from Mario_OpenAI:  python -m unittest test_game_notes test_benchmark
+Run from Mario_OpenAI:  python -m unittest discover -s tests
 No API key or network is needed; every model reply is faked.
 """
 
@@ -453,7 +453,7 @@ class ConfigTests(unittest.TestCase):
              "config.GAME_NOTES, config.FORMAT_RETRIES, config.PROMPT_CACHE_KEY, "
              "config.INPUT_USD_PER_MTOK, config.THINKING, config.API_BASE_URL]))"],
             env={**clean, **env}, capture_output=True, text=True,
-            cwd=Path(__file__).parent, check=True,
+            cwd=Path(__file__).resolve().parent.parent, check=True,
         )
         return json.loads(out.stdout.strip().splitlines()[-1])
 

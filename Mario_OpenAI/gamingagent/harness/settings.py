@@ -28,7 +28,7 @@ showed were missing:
 PRESETS
 -------
   baseline     Everything off. The reasoning request is BYTE-IDENTICAL to
-               openai_play.py's (tools/harness_selftest.py asserts this),
+               openai_play.py's (gamingagent/selftest.py asserts this),
                so a harness run and every run already in the logbook are
                measured on the same ruler.
   gamingagent  Faithful to GamingAgent's Mario config: VLM perception

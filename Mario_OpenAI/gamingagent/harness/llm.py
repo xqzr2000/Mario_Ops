@@ -6,7 +6,7 @@ lesson).
 The request shapes mirror openai_agent.OpenAIMarioAgent._call_responses
 and _call_chat field for field. That is load-bearing, not tidiness: with
 the baseline preset the reasoning request must be byte-identical to the
-baseline's, and tools/harness_selftest.py compares the two.
+baseline's, and gamingagent/selftest.py compares the two.
 """
 
 import time

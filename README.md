@@ -19,7 +19,7 @@ the story. They weren't. **What 21 controlled games showed:**
 - **The model did.** On the same harness, two smaller vision models reached
   the flag **0 of 12** times (Fisher's exact test, p ≈ 0.006). One of them
   thought at Astra's pace, the other for far longer.
-  [The full results](Mario_OpenAI/README.md#did-the-notes-matter-21-more-games)
+  [The full results](Mario_OpenAI/README.md#21-more-games-is-it-the-notes-or-the-model)
   show where every Mario died and what each game cost.
 
 ## How I got here
@@ -69,7 +69,7 @@ HARNESS_VERSION=3 OPENAI_REASONING_EFFORT=high \
 OPENAI_MAX_OUTPUT_TOKENS=8000 MAX_DECISIONS=160 python openai_play.py
 ```
 
-[Run the offline tests or repeat the benchmark](Mario_OpenAI/README.md#try-gpt-63-astra).
+[Run the offline tests or repeat the benchmark](Mario_OpenAI/RUNNING.md).
 To see both projects in the Codespaces Explorer, choose **File → Open Workspace
 from File** and open [Mario_Ops.code-workspace](Mario_Ops.code-workspace)
 at the repository root. Codespaces opens in `Mario_AWS` by default.

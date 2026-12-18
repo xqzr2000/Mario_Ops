@@ -1,6 +1,6 @@
 """Offline tests for tools/make_comparison.py. No model API, no emulator.
 
-    python -m unittest test_make_comparison
+    python -m unittest tests.test_make_comparison  (from Mario_OpenAI)
 
 Skipped when Pillow is missing (it is not in the dev image).
 """
@@ -14,7 +14,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 try:
     import make_comparison as mc
 except SystemExit:  # Pillow missing
