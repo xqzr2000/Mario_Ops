@@ -42,10 +42,9 @@ the danger and plan a jump. It has just never played this level.
 
 ## The trap: clear one hazard, land on the next
 
-![Mario in the air after a jump, coming down where two Goombas are walking](docs/run1_landing.png)
+https://github.com/user-attachments/assets/3c28f3c4-fa80-44a6-80b6-ed70e2ea021e
 
-This is Run 1. Astra saw the gap, timed the jump and cleared it. By the
-time it looked again, Mario was coming down on two Goombas.
+This is Run 1. Astra spotted the Koopa, timed the jump and cleared it. But it doesn't watch while Mario is in the air, and by its next look he was already coming down on two Goombas.
 
 World 1-1 is full of spots like this. Getting past one hazard puts Mario
 in the air, and the landing is where the next one is waiting. A player who
