@@ -164,8 +164,15 @@ OPENAI_MAX_OUTPUT_TOKENS=8000 MAX_DECISIONS=160 python openai_play.py
 
 `MODEL_PROVIDER` switches the same V3 harness to `deepseek` (`deepseek-flash`)
 or `zai` (`glm-5.3-flash`). Add `DEEPSEEK_API_KEY` or `ZAI_API_KEY` as a
-Codespaces secret first. Both run at their highest thinking setting (`max`)
-through their OpenAI-compatible Chat Completions endpoints. They don't
+Codespaces secret first. Both run at their lightest thinking setting (`low`)
+through their OpenAI-compatible Chat Completions endpoints. At `max`, DeepSeek
+took about 70 seconds per decision against Astra's 4–5, and once spent its
+whole output budget thinking without answering. Every call now prints a line
+like `speed: 4.8 s, 52 reasoning tokens`, so the setting can be matched to
+Astra's pace by measurement. `REASONING_EFFORT=none` turns DeepSeek's thinking
+off entirely; GLM-5.3-Flash can't turn it off, so `low` is its lightest
+setting. If a provider keeps failing, the game ends as `api error` and is
+still saved; bundles leave those games out of the totals. They don't
 enforce a JSON schema the way OpenAI does, so the harness checks every reply
 against the same schema and re-asks once if a reply doesn't fit
 (`format_retries` in `summary.json`). The screens, telemetry and prompt are
@@ -173,6 +180,7 @@ the same; the only addition is the schema written into the prompt.
 
 ```bash
 MODEL_PROVIDER=deepseek HARNESS_VERSION=3 MAX_DECISIONS=160 python openai_play.py
+REASONING_EFFORT=none MODEL_PROVIDER=deepseek HARNESS_VERSION=3 MAX_DECISIONS=160 python openai_play.py
 GAME_NOTES=0 MODEL_PROVIDER=zai HARNESS_VERSION=3 MAX_DECISIONS=160 python openai_play.py
 ```
 
@@ -346,7 +354,7 @@ These environment variables override defaults in [config.py](config.py).
 | `OPENAI_MODEL` | `gpt-6.3-astra` | Older name for `MODEL`; OpenAI only |
 | `TEMPORAL_FRAMES` | `3` | Number of recent screens available to the model |
 | `STATEFUL_TURNS` | `0` | Enable short response chains in V2, e.g. `3` |
-| `REASONING_EFFORT` | `low` OpenAI, `max` others | `OPENAI_REASONING_EFFORT` still works for OpenAI |
+| `REASONING_EFFORT` | `low` | DeepSeek: `none`, `low`, `high`, `max`; Z.ai: `low`, `high`, `max`. `OPENAI_REASONING_EFFORT` still works for OpenAI |
 | `MAX_OUTPUT_TOKENS` | `2000` OpenAI, `32000` others | Includes reasoning tokens. `OPENAI_MAX_OUTPUT_TOKENS` still works for OpenAI |
 | `MAX_DECISIONS` | `80` | Lower it while debugging |
 | `SCREEN_UPSCALE` | `3` | `1` sends the native 256×240 screen |

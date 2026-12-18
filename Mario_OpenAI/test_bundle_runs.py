@@ -63,6 +63,27 @@ class BundleTests(unittest.TestCase):
             self.assertTrue((dest / "run_0003" / "run.mp4").is_file())
             self.assertTrue((dest / "run_0003" / "frames" / "frame_0000_x0040.png").is_file())
 
+    def test_effort_speed_and_api_errors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            runs = Path(tmp) / "runs"
+            speed = {"provider": "deepseek", "model": "deepseek-flash", "game_notes": True,
+                     "api_seconds": 50.0, "reasoning_tokens": 500}
+            fake_run(runs, 1, reasoning_effort="low", flag_get=True, final_x_position=3161, **speed)
+            fake_run(runs, 2, reasoning_effort="low", **speed)
+            fake_run(runs, 3, reasoning_effort="low", stop_reason="api error", **speed)
+            fake_run(runs, 4, reasoning_effort="max", **speed)
+            dest = Path(tmp) / "out" / "r2"
+            manifest = bundle_runs.build_round("r2", [1, 2, 3, 4], runs, [], dest)
+
+            by_effort = {c["reasoning_effort"]: c for c in manifest["conditions"]}
+            self.assertEqual(set(by_effort), {"low", "max"})
+            low = by_effort["low"]
+            self.assertEqual((low["runs"], low["flags"], low["api_error_games"]), (2, 1, 1))
+            self.assertEqual((low["seconds_per_call"], low["reasoning_tokens_per_call"]), (5.0, 50))
+            md = (dest / "results.md").read_text()
+            self.assertIn("| Effort |", md)
+            self.assertIn("1 game(s) ended on an API error", md)
+
     def test_refuses_big_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             runs = Path(tmp) / "runs"
