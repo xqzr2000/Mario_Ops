@@ -53,9 +53,6 @@ I'd given it six blank notes to write down what it learned during one life,
 and I was sure that was why. So I ran it again with the notes switched off,
 then with two smaller models. That's how this README got its new opening.
 
-### Earlier gameplay
-
-https://github.com/user-attachments/assets/e7f3d31f-e5ba-4efe-8907-3ec280b51ac4
 
 ## Try it in the cloud
 
