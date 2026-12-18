@@ -215,6 +215,10 @@ def json_instructions(schema: dict) -> str:
     )
 
 
+class ProviderError(RuntimeError):
+    """The provider refused the request or kept failing. Ends the game, which is saved."""
+
+
 class PlanError(RuntimeError):
     """The model returned an unusable decision despite the output schema."""
 
@@ -370,10 +374,12 @@ class OpenAIMarioAgent:
         return [{"role": "user", "content": content}]
 
     # --------------------------------------------------------------- usage
-    def _record_usage(self, response) -> None:
+    def _record_usage(self, response) -> int:
+        """Add this response's usage to the totals; return its reasoning tokens."""
+        before = self.reasoning_tokens
         usage = getattr(response, "usage", None)
         if not usage:
-            return
+            return 0
         self.input_tokens += int(getattr(usage, "input_tokens", 0) or 0)
         self.output_tokens += int(getattr(usage, "output_tokens", 0) or 0)
 
@@ -404,6 +410,7 @@ class OpenAIMarioAgent:
             self.reasoning_tokens += int(
                 getattr(completion_details, "reasoning_tokens", 0) or 0
             )
+        return self.reasoning_tokens - before
 
     @property
     def estimated_cost_usd(self) -> float:
@@ -471,10 +478,10 @@ class OpenAIMarioAgent:
             ],
             "max_tokens": config.MAX_OUTPUT_TOKENS,
             "response_format": {"type": "json_object"},
-            # Both providers default to thinking on; say so explicitly.
-            "extra_body": {"thinking": {"type": "enabled"}},
+            # Say explicitly whether to think; this outranks reasoning_effort.
+            "extra_body": {"thinking": {"type": "enabled" if config.THINKING else "disabled"}},
         }
-        if config.REASONING_EFFORT:
+        if config.REASONING_EFFORT and config.THINKING:
             kwargs["reasoning_effort"] = config.REASONING_EFFORT
         if self.provider == "zai":
             # Z.ai's recommended sampling settings for GLM-5.3-Flash.
@@ -507,8 +514,11 @@ class OpenAIMarioAgent:
                         **self._chat_request(input_items)
                     )
                 self.api_calls += 1
-                self.api_seconds += time.time() - t0
-                self._record_usage(response)
+                seconds = time.time() - t0
+                self.api_seconds += seconds
+                reasoning = self._record_usage(response)
+                # The live speed check: compare with Astra's ~5 s per call.
+                print(f"  speed: {seconds:.1f} s, {reasoning} reasoning tokens", flush=True)
 
                 if config.STATEFUL_TURNS > 0:
                     self._previous_response_id = response.id
@@ -525,7 +535,9 @@ class OpenAIMarioAgent:
                     and 400 <= exc.status_code < 500
                     and exc.status_code not in (408, 409, 429)
                 ):
-                    raise
+                    raise ProviderError(
+                        f"{self.provider} rejected the request ({exc.status_code}): {exc}"
+                    ) from exc
                 last_err = exc
                 if attempt + 1 == config.API_MAX_RETRIES:
                     break
@@ -537,7 +549,7 @@ class OpenAIMarioAgent:
                 )
                 time.sleep(backoff)
 
-        raise RuntimeError(
+        raise ProviderError(
             f"{self.provider} call failed after {config.API_MAX_RETRIES} attempts: {last_err}"
         )
 

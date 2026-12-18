@@ -81,6 +81,8 @@ def run_record(run_id: str, summary: dict) -> dict:
         "stop_reason": summary.get("stop_reason"),
         "decisions": summary.get("decisions"),
         "api_calls": summary.get("api_calls"),
+        "api_seconds": summary.get("api_seconds"),
+        "reasoning_tokens": summary.get("reasoning_tokens"),
         "format_retries": summary.get("format_retries", 0),
         "note_updates": summary.get("note_updates", summary.get("memory_updates", 0)),
         "estimated_cost_usd": summary.get("estimated_cost_usd"),
@@ -88,13 +90,26 @@ def run_record(run_id: str, summary: dict) -> dict:
     }
 
 
+def per_call(rows: list[dict], field: str, digits: int):
+    calls = sum(r["api_calls"] or 0 for r in rows)
+    if not calls or any(r[field] is None for r in rows):
+        return None
+    return round(sum(r[field] for r in rows) / calls, digits)
+
+
 def group_totals(runs: list[dict]) -> list[dict]:
+    """One row per condition. Games that ended on an API error are not
+    results of the model, so they are counted separately, not as losses."""
     groups: dict[tuple, list[dict]] = {}
     for r in runs:
-        key = (r["provider"], r["model"], r["harness_version"], r["game_notes"])
+        key = (r["provider"], r["model"], r["harness_version"], r["game_notes"],
+               r["reasoning_effort"])
         groups.setdefault(key, []).append(r)
     totals = []
-    for (provider, model, version, notes), rows in groups.items():
+    for (provider, model, version, notes, effort), all_rows in groups.items():
+        rows = [r for r in all_rows if r["stop_reason"] != "api error"]
+        if not rows:
+            continue
         xs = [r["final_x"] or 0 for r in rows]
         costs = [r["estimated_cost_usd"] or 0.0 for r in rows]
         flags = sum(r["flag_get"] for r in rows)
@@ -104,12 +119,16 @@ def group_totals(runs: list[dict]) -> list[dict]:
                 "model": model,
                 "harness_version": version,
                 "game_notes": notes,
+                "reasoning_effort": effort,
                 "runs": len(rows),
+                "api_error_games": len(all_rows) - len(rows),
                 "flags": flags,
                 "flag_rate": flags / len(rows),
                 "mean_final_x": round(statistics.mean(xs), 1),
                 "best_final_x": max(xs),
                 "mean_game_seconds": round(statistics.mean(r["game_seconds"] or 0 for r in rows), 3),
+                "seconds_per_call": per_call(rows, "api_seconds", 1),
+                "reasoning_tokens_per_call": per_call(rows, "reasoning_tokens", 0),
                 "estimated_cost_usd_total": round(sum(costs), 4),
                 "run_ids": [r["run"] for r in rows],
             }
@@ -119,6 +138,10 @@ def group_totals(runs: list[dict]) -> list[dict]:
         key=lambda t: (t["provider"], t["model"] or "", -(t["harness_version"] or 0),
                        t["game_notes"] is not True),
     )
+
+
+def dash(value) -> str:
+    return "—" if value is None else f"{value:,}"
 
 
 def harness_label(version, notes) -> str:
@@ -137,15 +160,21 @@ def results_markdown(round_name: str, manifest: dict) -> str:
         "",
         "## By condition",
         "",
-        "| Provider | Model | Harness | Runs | Flags | Mean final x | Best final x | Est. cost |",
-        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |",
+        "| Provider | Model | Effort | Harness | Runs | Flags | Mean final x | Best final x "
+        "| s / call | Reasoning tok / call | Est. cost |",
+        "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for t in manifest["conditions"]:
         lines.append(
-            f"| {t['provider']} | `{t['model']}` | {harness_label(t['harness_version'], t['game_notes'])} | {t['runs']} | "
+            f"| {t['provider']} | `{t['model']}` | {t['reasoning_effort'] or '—'} | "
+            f"{harness_label(t['harness_version'], t['game_notes'])} | {t['runs']} | "
             f"{t['flags']} | {t['mean_final_x']:,} | {t['best_final_x']:,} | "
+            f"{dash(t['seconds_per_call'])} | {dash(t['reasoning_tokens_per_call'])} | "
             f"${t['estimated_cost_usd_total']:.2f} |"
         )
+    errors = sum(r["stop_reason"] == "api error" for r in manifest["runs"])
+    if errors:
+        lines += ["", f"{errors} game(s) ended on an API error and are left out of these totals."]
     lines += [
         "",
         "## Runs",

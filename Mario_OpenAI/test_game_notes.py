@@ -17,6 +17,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import httpx
+from openai import BadRequestError
+
 import config
 import openai_agent
 import openai_play
@@ -285,13 +288,16 @@ class OpenAIGameTests(unittest.TestCase):
 
 
 class ChatProviderTests(unittest.TestCase):
-    def run_game(self, provider, replies, notes=True, max_decisions=3):
+    def run_game(self, provider, replies, notes=True, max_decisions=3, **overrides):
         calls = []
         replies = list(replies)
 
         def respond(**request):
             calls.append(request)
-            return chat_reply(replies.pop(0) if len(replies) > 1 else replies[0])
+            reply = replies.pop(0) if len(replies) > 1 else replies[0]
+            if isinstance(reply, Exception):
+                raise reply
+            return chat_reply(reply)
 
         settings = CHAT_PROVIDERS[provider]
         with (
@@ -299,7 +305,7 @@ class ChatProviderTests(unittest.TestCase):
             patch.dict(os.environ, {settings["API_KEY_ENV"]: "offline-key"}),
             patch.multiple(
                 config, RUNS_DIR=tmp, GAME_NOTES=notes,
-                **{**V3_GAME, "MAX_DECISIONS": max_decisions}, **settings,
+                **{**V3_GAME, "MAX_DECISIONS": max_decisions, **settings, **overrides},
             ),
             patch("openai_agent.OpenAI") as client,
             redirect_stdout(StringIO()) as console,
@@ -391,6 +397,45 @@ class ChatProviderTests(unittest.TestCase):
         self.assertEqual(summary["stop_reason"], "invalid model plan")
         self.assertEqual((summary["decisions"], summary["api_calls"]), (1, 3))
 
+    def test_thinking_off_on_deepseek(self):
+        calls, summary, console, _, error = self.run_game(
+            "deepseek", [decision()], REASONING_EFFORT="none", THINKING=False
+        )
+        self.assertIsNone(error)
+        self.assertEqual(calls[0]["extra_body"], {"thinking": {"type": "disabled"}})
+        self.assertNotIn("reasoning_effort", calls[0])
+        self.assertEqual((summary["reasoning_effort"], summary["thinking"]), ("none", False))
+
+    def test_speed_is_printed_and_saved(self):
+        calls, summary, console, _, error = self.run_game(
+            "zai", [decision()], REASONING_EFFORT="low"
+        )
+        self.assertIsNone(error)
+        self.assertEqual(calls[0]["reasoning_effort"], "low")
+        self.assertEqual(console.count("speed: "), summary["api_calls"])
+        self.assertIn("30 reasoning tokens", console)
+        self.assertEqual(summary["reasoning_tokens_per_call"], 30)
+        self.assertIsNotNone(summary["seconds_per_call"])
+
+    def test_api_failure_saves_the_game(self):
+        flaky = ConnectionError("provider unreachable")
+        calls, summary, console, _, error = self.run_game(
+            "deepseek", [decision(), flaky], max_decisions=5, API_MAX_RETRIES=2
+        )
+        self.assertIn("API error", str(error))
+        self.assertEqual(summary["stop_reason"], "api error")
+        self.assertEqual((summary["decisions"], summary["api_calls"], summary["failed_calls"]), (1, 1, 2))
+        self.assertEqual(len(calls), 3)  # one good call, then two attempts
+
+    def test_rejected_request_is_not_retried(self):
+        response = httpx.Response(400, request=httpx.Request("POST", "https://api.z.ai/x"))
+        rejected = BadRequestError("thinking cannot be disabled", response=response, body=None)
+        calls, summary, console, _, error = self.run_game("zai", [rejected], API_MAX_RETRIES=4)
+        self.assertIn("API error", str(error))
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(summary["stop_reason"], "api error")
+        self.assertEqual(summary["failed_calls"], 1)
+
 
 def user_text(request) -> str:
     return " ".join(p["text"] for p in request["messages"][1]["content"] if p["type"] == "text")
@@ -405,7 +450,7 @@ class ConfigTests(unittest.TestCase):
              "import config, json; print(json.dumps([config.PROVIDER, config.MODEL, "
              "config.REASONING_EFFORT, config.MAX_OUTPUT_TOKENS, config.API_KEY_ENV, "
              "config.GAME_NOTES, config.FORMAT_RETRIES, config.PROMPT_CACHE_KEY, "
-             "config.INPUT_USD_PER_MTOK]))"],
+             "config.INPUT_USD_PER_MTOK, config.THINKING]))"],
             env={**clean, **env}, capture_output=True, text=True,
             cwd=Path(__file__).parent, check=True,
         )
@@ -414,7 +459,7 @@ class ConfigTests(unittest.TestCase):
     def test_provider_defaults_and_overrides(self):
         self.assertEqual(
             self.resolve(),
-            ["openai", "gpt-6.3-astra", "low", 2000, "OPENAI_API_KEY", True, 0, "mario-openai-v2", 8.0],
+            ["openai", "gpt-6.3-astra", "low", 2000, "OPENAI_API_KEY", True, 0, "mario-openai-v2", 8.0, True],
         )
         # The README's Astra commands still work with the old variable names.
         self.assertEqual(
@@ -424,15 +469,19 @@ class ConfigTests(unittest.TestCase):
         )
         deepseek = self.resolve(MODEL_PROVIDER="deepseek", OPENAI_MODEL="ignored")
         self.assertEqual(
-            deepseek[:7], ["deepseek", "deepseek-flash", "max", 32000, "DEEPSEEK_API_KEY", True, 1]
+            deepseek[:7], ["deepseek", "deepseek-flash", "low", 32000, "DEEPSEEK_API_KEY", True, 1]
         )
+        self.assertFalse(self.resolve(MODEL_PROVIDER="deepseek", REASONING_EFFORT="none")[9])
+        self.assertEqual(self.resolve(MODEL_PROVIDER="zai")[2], "low")
         self.assertEqual(deepseek[8], 0.30)  # peak input rate, not Astra's
         zai = self.resolve(MODEL_PROVIDER="ZAI", MODEL="glm-5.3-flash", REASONING_EFFORT="max")
         self.assertEqual(zai[:5], ["zai", "glm-5.3-flash", "max", 32000, "ZAI_API_KEY"])
         self.assertEqual(zai[8], 0.15)
 
     def test_bad_values_fail_fast(self):
-        for env in ({"MODEL_PROVIDER": "openrouter"}, {"GAME_NOTES": "off"}):
+        for env in ({"MODEL_PROVIDER": "openrouter"}, {"GAME_NOTES": "off"},
+                    {"MODEL_PROVIDER": "zai", "REASONING_EFFORT": "none"},
+                    {"MODEL_PROVIDER": "deepseek", "REASONING_EFFORT": "medium"}):
             with self.subTest(env=env), self.assertRaises(subprocess.CalledProcessError):
                 self.resolve(**env)
 

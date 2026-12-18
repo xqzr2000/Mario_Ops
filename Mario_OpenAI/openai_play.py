@@ -26,6 +26,7 @@ from openai_agent import (
     ACTION_NAMES,
     OpenAIMarioAgent,
     PlanError,
+    ProviderError,
     describe_plan,
     truncate_plan,
 )
@@ -238,6 +239,12 @@ def main() -> None:
                 print(f"  [plan] {exc}", file=sys.stderr)
                 stop_reason = "invalid model plan"
                 break
+            except ProviderError as exc:
+                # Save what was played (video, notes, trace) instead of
+                # crashing; bundle_runs leaves these games out of the totals.
+                print(f"  [api] {exc} -- ending the game, saving it", file=sys.stderr)
+                stop_reason = "api error"
+                break
             plan = result["plan"]
             proposed_plan = result["proposed_plan"]
             note = result["note"]
@@ -405,6 +412,9 @@ def main() -> None:
         "reasoning_tokens": agent.reasoning_tokens,
         "estimated_cost_usd": round(agent.estimated_cost_usd, 6),
         "api_seconds": round(agent.api_seconds, 2),
+        "thinking": config.THINKING,
+        "seconds_per_call": round(agent.api_seconds / agent.api_calls, 2) if agent.api_calls else None,
+        "reasoning_tokens_per_call": round(agent.reasoning_tokens / agent.api_calls) if agent.api_calls else None,
         "nes_frames": ctx["frame"],
         "game_seconds": round(ctx["frame"] / 60, 3),
         "max_x_position": ctx["max_x"],
@@ -449,6 +459,8 @@ def main() -> None:
     env.close()
     if stop_reason == "invalid model plan":
         raise SystemExit("Invalid model plan. Partial run saved.")
+    if stop_reason == "api error":
+        raise SystemExit("API error. Partial run saved.")
 
 
 if __name__ == "__main__":

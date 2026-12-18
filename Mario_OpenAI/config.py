@@ -32,6 +32,14 @@ GAME_NOTES = os.environ.get("GAME_NOTES", "1") == "1"
 # Responses API with strict Structured Outputs. DeepSeek and Z.ai use their
 # OpenAI-compatible Chat Completions endpoints with JSON mode; their output
 # is checked against the same schema here and gets one re-ask if it fails.
+#
+# Thinking effort. Astra at "high" thinks for only ~30-130 reasoning tokens
+# and ~5 s per decision. At "max", DeepSeek took ~70 s per decision and once
+# spent its whole output budget thinking, so DeepSeek and Z.ai now default to
+# "low", their lightest thinking. DeepSeek also accepts "none" (thinking off);
+# GLM-5.3-Flash cannot turn thinking off. Every call prints its time and
+# reasoning tokens, so the setting can be matched to Astra's speed by
+# measurement. REASONING_EFFORT=max restores the earlier setting.
 PROVIDERS = {
     "openai": {
         "key_env": "OPENAI_API_KEY",
@@ -47,7 +55,8 @@ PROVIDERS = {
         "base_url": "https://api.deepseek.com",
         "api": "chat",
         "model": "deepseek-flash",
-        "effort": "max",
+        "effort": "low",
+        "efforts": ("none", "low", "high", "max"),
         "max_output_tokens": "32000",
         "timeout_s": "300",
     },
@@ -56,7 +65,8 @@ PROVIDERS = {
         "base_url": "https://api.z.ai/api/paas/v4/",
         "api": "chat",
         "model": "glm-5.3-flash",
-        "effort": "max",
+        "effort": "low",
+        "efforts": ("low", "high", "max"),
         "max_output_tokens": "32000",
         "timeout_s": "300",
     },
@@ -82,6 +92,14 @@ REASONING_EFFORT = os.environ.get(
     "REASONING_EFFORT",
     os.environ.get("OPENAI_REASONING_EFFORT", _P["effort"]) if _legacy else _P["effort"],
 )
+_allowed = _P.get("efforts")
+if _allowed and REASONING_EFFORT not in _allowed:
+    raise ValueError(
+        f"REASONING_EFFORT for {PROVIDER} must be one of {', '.join(_allowed)}"
+        + (" (GLM-5.3-Flash cannot turn thinking off)" if PROVIDER == "zai" else "")
+    )
+# DeepSeek's "none" means non-thinking mode, sent as thinking: disabled.
+THINKING = REASONING_EFFORT != "none"
 MAX_OUTPUT_TOKENS = int(
     os.environ.get(
         "MAX_OUTPUT_TOKENS",
