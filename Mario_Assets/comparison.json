@@ -1,0 +1,20 @@
+{
+  "output": "comparison.mp4",
+  "thumbnails": ".",
+  "singles": true,
+  "notes_panel": 2,
+  "heading": "World 1-1 · game speed · Astra panels: fastest flag of 3 runs",
+  "panels": [
+    {"slug": "ddqn", "title": "Double DQN", "subtitle": "18 h of training",
+     "video": "Colab_FLAG_20260714.mp4", "result": "flag",
+     "stat": "Colab · best checkpoint"},
+    {"slug": "astra-notes-off", "title": "Astra, no in-game notes",
+     "subtitle": "General-purpose model · no Mario-specific training",
+     "run": "../Mario_OpenAI/experiments/astra-notes-v1/run_0004",
+     "stat": "1 of 3 flags · mean final x 1,931 · run 4"},
+    {"slug": "astra-notes-on", "title": "Astra + in-game notes",
+     "subtitle": "General-purpose model · no Mario-specific training",
+     "run": "../Mario_OpenAI/experiments/astra-notes-v1/run_0002",
+     "stat": "2 of 3 flags · mean final x 2,703 · run 2"}
+  ]
+}
