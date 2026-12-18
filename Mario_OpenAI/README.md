@@ -44,12 +44,17 @@ the danger and plan a jump. It has just never played this level.
 
 https://github.com/user-attachments/assets/3c28f3c4-fa80-44a6-80b6-ed70e2ea021e
 
-This is Run 1. Astra spotted the Koopa, timed the jump and cleared it. But it doesn't watch while Mario is in the air, and by its next look he was already coming down on two Goombas.
+This is Run 1. Astra jumped the Koopa and cleared it, but the jump carried
+Mario straight onto two Goombas.
 
 World 1-1 is full of spots like this. Getting past one hazard puts Mario
 in the air, and the landing is where the next one is waiting. A player who
 has seen the level knows to look past the jump. A player seeing it for the
-first time looks at the hazard in front of it.
+first time looks at the hazard in front of it. The level wasn't built to
+trap anyone, but this plays out like a *Kaizo trap*: get past the hard
+part, stop watching, and die on the very next thing. Later games made it a
+deliberate style. Chinese players call it 宫崎英高的阴谋 ("Miyazaki's
+scheme"), after the FromSoftware director whose games are famous for it.
 
 **Every one of Astra's eight deaths happened this way.** In each game with
 a trace, Mario was in the air one decision before he died, with a Goomba
