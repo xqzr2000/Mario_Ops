@@ -40,6 +40,8 @@ venv/
 # 0.1-0.2 MB at 256x240 / 15 fps). tools/bundle_runs.py refuses any file
 # over 5 MB, so a long clip can't slip in this way.
 !Mario_OpenAI/experiments/*/run_*/run.mp4
+# ...and the README hero and run videos, each kept under 10 MB.
+!Mario_Assets/*.mp4
 *.avi
 *.mov
 *.gif
