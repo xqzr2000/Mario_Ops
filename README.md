@@ -24,6 +24,16 @@ because the model answers in text, and text is what the harness passes
 back to it. The middle panel is the same model with the in-game notes
 switched off.
 
+The two players work in very different ways:
+
+| | Double DQN (left) | GPT-6.3 Astra (middle and right) |
+|---|---|---|
+| **Sees** | The last 4 frames, grayscale, 84×84, stacked so it can see motion | The newest 3 colour screenshots, 6 NES frames apart, plus measurements, the movement log and (if on) the in-game notes |
+| **Works out** | A CNN gives each of the 7 inputs a **Q-value**: its estimate of the future reward for pressing it now | A vision-language model thinks briefly in hidden reasoning tokens |
+| **Answers with** | The input with the highest Q-value | A **structured JSON answer**: text held to a fixed schema, much like a tool call. It holds a risk rating, the decision note, a plan of up to 4 timed inputs and when to look again |
+| **Decides** | Every 4 NES frames, 15 times per second of game time | Once per plan, which can cover up to 90 frames (1.5 s). Each call takes about 5 s while the emulator waits |
+| **Learned Mario from** | 18 hours of training in Colab | Nothing Mario-specific |
+
 I expected the notes to be the story. They weren't. **What 21 controlled
 games showed:**
 
