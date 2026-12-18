@@ -172,7 +172,12 @@ like `speed: 4.8 s, 52 reasoning tokens`, so the setting can be matched to
 Astra's pace by measurement. `REASONING_EFFORT=none` turns DeepSeek's thinking
 off entirely; GLM-5.3-Flash can't turn it off, so `low` is its lightest
 setting. If a provider keeps failing, the game ends as `api error` and is
-still saved; bundles leave those games out of the totals. They don't
+still saved; bundles leave those games out of the totals.
+
+A Z.ai key only works on the endpoint it was issued for. If Z.ai answers
+`401`, set `API_BASE_URL` to match the key: `https://api.z.ai/api/paas/v4/`
+(z.ai pay-as-you-go, the default), `https://api.z.ai/api/coding/paas/v4`
+(GLM Coding Plan) or `https://open.bigmodel.cn/api/paas/v4/` (bigmodel.cn). They don't
 enforce a JSON schema the way OpenAI does, so the harness checks every reply
 against the same schema and re-asks once if a reply doesn't fit
 (`format_retries` in `summary.json`). The screens, telemetry and prompt are
@@ -351,6 +356,7 @@ These environment variables override defaults in [config.py](config.py).
 | `GAME_NOTES` | `1` | V3 only. `0` removes the in-game notes and keeps everything else |
 | `MODEL_PROVIDER` | `openai` | `deepseek` or `zai` for the smaller vision models |
 | `MODEL` | per provider | Overrides the model: `gpt-6.3-astra`, `deepseek-flash`, `glm-5.3-flash` |
+| `API_BASE_URL` | per provider | Endpoint override, e.g. Z.ai's GLM Coding Plan or bigmodel.cn endpoint |
 | `OPENAI_MODEL` | `gpt-6.3-astra` | Older name for `MODEL`; OpenAI only |
 | `TEMPORAL_FRAMES` | `3` | Number of recent screens available to the model |
 | `STATEFUL_TURNS` | `0` | Enable short response chains in V2, e.g. `3` |
