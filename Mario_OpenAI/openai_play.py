@@ -394,6 +394,7 @@ def main() -> None:
         "provider": agent.provider,
         "model": agent.model,
         "api_style": agent.api_style,
+        "api_base_url": config.API_BASE_URL,
         "structured_outputs": agent.api_style == "responses",
         "format_retries": agent.format_retries,
         "reasoning_effort": config.REASONING_EFFORT or None,

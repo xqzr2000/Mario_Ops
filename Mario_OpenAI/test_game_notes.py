@@ -444,13 +444,14 @@ def user_text(request) -> str:
 class ConfigTests(unittest.TestCase):
     def resolve(self, **env) -> dict:
         clean = {k: v for k, v in os.environ.items()
-                 if not k.startswith(("OPENAI_", "MODEL", "REASONING", "GAME_NOTES", "MAX_OUTPUT"))}
+                 if not k.startswith(("OPENAI_", "MODEL", "REASONING", "GAME_NOTES", "MAX_OUTPUT",
+                                      "API_BASE_URL"))}
         out = subprocess.run(
             [sys.executable, "-c",
              "import config, json; print(json.dumps([config.PROVIDER, config.MODEL, "
              "config.REASONING_EFFORT, config.MAX_OUTPUT_TOKENS, config.API_KEY_ENV, "
              "config.GAME_NOTES, config.FORMAT_RETRIES, config.PROMPT_CACHE_KEY, "
-             "config.INPUT_USD_PER_MTOK, config.THINKING]))"],
+             "config.INPUT_USD_PER_MTOK, config.THINKING, config.API_BASE_URL]))"],
             env={**clean, **env}, capture_output=True, text=True,
             cwd=Path(__file__).parent, check=True,
         )
@@ -459,7 +460,7 @@ class ConfigTests(unittest.TestCase):
     def test_provider_defaults_and_overrides(self):
         self.assertEqual(
             self.resolve(),
-            ["openai", "gpt-6.3-astra", "low", 2000, "OPENAI_API_KEY", True, 0, "mario-openai-v2", 8.0, True],
+            ["openai", "gpt-6.3-astra", "low", 2000, "OPENAI_API_KEY", True, 0, "mario-openai-v2", 8.0, True, None],
         )
         # The README's Astra commands still work with the old variable names.
         self.assertEqual(
@@ -473,6 +474,9 @@ class ConfigTests(unittest.TestCase):
         )
         self.assertFalse(self.resolve(MODEL_PROVIDER="deepseek", REASONING_EFFORT="none")[9])
         self.assertEqual(self.resolve(MODEL_PROVIDER="zai")[2], "low")
+        coding = "https://api.z.ai/api/coding/paas/v4"
+        self.assertEqual(self.resolve(MODEL_PROVIDER="zai", API_BASE_URL=coding)[10], coding)
+        self.assertEqual(self.resolve(MODEL_PROVIDER="zai")[10], "https://api.z.ai/api/paas/v4/")
         self.assertEqual(deepseek[8], 0.30)  # peak input rate, not Astra's
         zai = self.resolve(MODEL_PROVIDER="ZAI", MODEL="glm-5.3-flash", REASONING_EFFORT="max")
         self.assertEqual(zai[:5], ["zai", "glm-5.3-flash", "max", 32000, "ZAI_API_KEY"])

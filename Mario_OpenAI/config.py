@@ -76,7 +76,12 @@ if PROVIDER not in PROVIDERS:
     raise ValueError(f"MODEL_PROVIDER must be one of {sorted(PROVIDERS)}")
 _P = PROVIDERS[PROVIDER]
 API_KEY_ENV = _P["key_env"]
-API_BASE_URL = _P["base_url"]
+# Z.ai serves the same models from three endpoints, and a key only works on
+# the one it was issued for: https://api.z.ai/api/paas/v4/ (z.ai pay-as-you-go,
+# the default), https://api.z.ai/api/coding/paas/v4 (GLM Coding Plan) and
+# https://open.bigmodel.cn/api/paas/v4/ (bigmodel.cn). A 401 usually means
+# the key and endpoint don't match. API_BASE_URL overrides it.
+API_BASE_URL = os.environ.get("API_BASE_URL") or _P["base_url"]
 API_STYLE = _P["api"]
 
 # MODEL / REASONING_EFFORT / MAX_OUTPUT_TOKENS / API_TIMEOUT_S work for every
