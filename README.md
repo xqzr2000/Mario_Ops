@@ -24,9 +24,17 @@ the story. They weren't. **What 21 controlled games showed:**
 
 ## How I got here
 
-I started in [Google Colab](Mario_Colab/README.md), training a Double DQN to
-play Super Mario Bros. 1-1. Then I wanted to run the same training from a
-browser in GitHub Codespaces and see how far I could scale it on
+Before training anything, I wanted to understand what a Double DQN actually
+does when it plays Mario. [My study notes](https://github.com/xqzr2000/Russell-Study-ML/blob/main/understanding_Mario_first_half.ipynb)
+walk through it from the emulator up: why the controller is cut from 256
+button combinations to seven, how each screen becomes a stack of four small
+grayscale frames, the CNN that turns them into a Q-value for every input,
+why there are two networks and what makes it *double*, and how the agent
+remembers its moves and learns from them.
+
+Then I trained one in [Google Colab](Mario_Colab/README.md) to play Super
+Mario Bros. 1-1. Next I wanted to run the same training from a browser in
+GitHub Codespaces and see how far I could scale it on
 [AWS](Mario_AWS/README.md), with up to 64 parallel environments.
 
 That led to a different question. How far could a general-purpose vision
