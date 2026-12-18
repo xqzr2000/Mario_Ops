@@ -1,0 +1,165 @@
+{
+  "harness_version": 3,
+  "game_notes": false,
+  "note_updates": 0,
+  "note_history": [],
+  "final_notes": {},
+  "run_dir": "runs/run_0015",
+  "env": "SuperMarioBros-1-1-v0",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "api_style": "chat",
+  "structured_outputs": false,
+  "format_retries": 0,
+  "reasoning_effort": "low",
+  "screen_upscale": 3,
+  "image_detail": "high",
+  "temporal_frames": 3,
+  "temporal_sample_every_n_frames": 6,
+  "stateful_turns": 0,
+  "decisions": 3,
+  "api_calls": 3,
+  "failed_calls": 0,
+  "input_tokens": 4585,
+  "cached_input_tokens": 1280,
+  "cache_write_tokens": 0,
+  "output_tokens": 1112,
+  "reasoning_tokens": 872,
+  "estimated_cost_usd": 0.002334,
+  "api_seconds": 10.4,
+  "thinking": true,
+  "seconds_per_call": 3.47,
+  "reasoning_tokens_per_call": 291,
+  "nes_frames": 144,
+  "game_seconds": 2.4,
+  "max_x_position": 306,
+  "max_decisions": 160,
+  "max_frames": 9000,
+  "max_output_tokens": 32000,
+  "stop_on_death": true,
+  "land_before_deciding": false,
+  "landings": 0,
+  "landing_frames": 0,
+  "land_y_samples": [],
+  "captured_frames": 36,
+  "final_x_position": 306,
+  "flag_get": false,
+  "stop_reason": "died",
+  "video_fps": 15,
+  "capture_every_n_frames": 4,
+  "decision_log": [
+    {
+      "decision": 1,
+      "nes_frame": 1,
+      "x_before": 40,
+      "x_after": 121,
+      "dx": 81,
+      "observation_frames": [
+        1
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "none",
+        "hazard_distance": "none",
+        "risk": "low"
+      },
+      "confidence": 0.98,
+      "requested_reobserve_after": 60,
+      "effective_reobserve_after": 60,
+      "proposed_plan": [
+        {
+          "action": 1,
+          "action_name": "right",
+          "frames": 60
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 1,
+          "action_name": "right",
+          "frames": 60
+        }
+      ],
+      "frames_executed": 60,
+      "note": "Start of World 1-1 on flat ground; no threats visible. Move right to make progress.",
+      "note_update": null
+    },
+    {
+      "decision": 2,
+      "nes_frame": 61,
+      "x_before": 121,
+      "x_after": 200,
+      "dx": 79,
+      "observation_frames": [
+        49,
+        55,
+        61
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "none",
+        "hazard_distance": "none",
+        "risk": "low"
+      },
+      "confidence": 0.95,
+      "requested_reobserve_after": 45,
+      "effective_reobserve_after": 45,
+      "proposed_plan": [
+        {
+          "action": 1,
+          "action_name": "right",
+          "frames": 60
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 1,
+          "action_name": "right",
+          "frames": 45
+        }
+      ],
+      "frames_executed": 45,
+      "note": "Mario is walking right on flat ground with a question block ahead; no enemies visible yet. Keep advancing to reach the block and flag.",
+      "note_update": null
+    },
+    {
+      "decision": 3,
+      "nes_frame": 106,
+      "x_before": 200,
+      "x_after": 306,
+      "dx": 106,
+      "observation_frames": [
+        97,
+        103,
+        106
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "none",
+        "hazard_distance": "none",
+        "risk": "low"
+      },
+      "confidence": 0.98,
+      "requested_reobserve_after": 40,
+      "effective_reobserve_after": 40,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 40
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 38
+        }
+      ],
+      "frames_executed": 38,
+      "note": "Mario is running along flat ground with no enemies or pits yet; question block ahead is harmless overhead. Continue right to progress.",
+      "note_update": null
+    }
+  ],
+  "created_at": "2026-12-18T04:51:44.445113"
+}

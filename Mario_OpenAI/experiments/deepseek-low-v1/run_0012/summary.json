@@ -1,0 +1,1044 @@
+{
+  "harness_version": 3,
+  "game_notes": true,
+  "note_updates": 15,
+  "note_history": [
+    {
+      "decision": 2,
+      "nes_frame": 21,
+      "slot": 1,
+      "change": "write",
+      "text": "Walking right 20f moved +13 px (~0.65 px/f); early ground is clear. Test running with B next."
+    },
+    {
+      "decision": 3,
+      "nes_frame": 41,
+      "slot": 2,
+      "change": "write",
+      "text": "Running right+B 20f moved +45 px (~2.25 px/f), clearly faster than walking; ground remained clear."
+    },
+    {
+      "decision": 4,
+      "nes_frame": 61,
+      "slot": 3,
+      "change": "write",
+      "text": "Run right+B reached ~3 px/f steady (60px/20f); no obstacles hit yet. Jump+A+B should clear blocks/enemies."
+    },
+    {
+      "decision": 6,
+      "nes_frame": 94,
+      "slot": 4,
+      "change": "write",
+      "text": "Run-jump right+A 18f gave +54px horizontal (3px/f) and +73px vertical; running momentum persisted without B. Still airborne near the single question block."
+    },
+    {
+      "decision": 7,
+      "nes_frame": 104,
+      "slot": 4,
+      "change": "revise",
+      "text": "Run-jump right+A 18f: +54px horizontal, +73 up. Adding right+A+B 10f: +30 horiz, +13 up. At f104 still airborne above the block row; B sustains about 3 px/f."
+    },
+    {
+      "decision": 8,
+      "nes_frame": 114,
+      "slot": 5,
+      "change": "write",
+      "text": "After jump apex, right+B descent moved down 22px over 10f. At f114 Mario is descending onto the raised brick row, with a Goomba below/behind."
+    },
+    {
+      "decision": 9,
+      "nes_frame": 124,
+      "slot": 5,
+      "change": "revise",
+      "text": "After descent, right+B 10f moved +30px and Mario is safely on the raised brick row. Running right+B is clear at 3 px/f; recheck edge ahead."
+    },
+    {
+      "decision": 11,
+      "nes_frame": 149,
+      "slot": 6,
+      "change": "write",
+      "text": "Run-jump from the brick row with right+A+B 15f left Mario high above the first pipe, still near apex. Continue right+B to clear the pipe before landing."
+    },
+    {
+      "decision": 12,
+      "nes_frame": 159,
+      "slot": 6,
+      "change": "revise",
+      "text": "Frame159: descending high directly over first pipe at 3 px/f; continue right+B to land beyond it before falling."
+    },
+    {
+      "decision": 13,
+      "nes_frame": 167,
+      "slot": 6,
+      "change": "revise",
+      "text": "Frame167: descending above/just past first pipe at ~3px/f; next pipe is ahead. Continue right+B and recheck before landing."
+    },
+    {
+      "decision": 14,
+      "nes_frame": 177,
+      "slot": 6,
+      "change": "revise",
+      "text": "f177: after right+B x10 still airborne over gap between pipes; tall pipe ahead ~300px, not immediate. Keep running right+B and recheck on landing."
+    },
+    {
+      "decision": 15,
+      "nes_frame": 187,
+      "slot": 6,
+      "change": "revise",
+      "text": "f187: Landed safely and running right+B at 3 px/f. Tall pipe ~70 px ahead with Goomba beyond. Need short run then full run-jump to clear both."
+    },
+    {
+      "decision": 16,
+      "nes_frame": 203,
+      "slot": 6,
+      "change": "revise",
+      "text": "f203: Run-jump toward tall pipe underway: +38px up after 8f, 3px/f right. Pipe rim ~14px above and ~12px ahead; hold A+B to clear, then right+B past Goomba."
+    },
+    {
+      "decision": 17,
+      "nes_frame": 211,
+      "slot": 6,
+      "change": "revise",
+      "text": "Run-jump with A+B held 16f rose +68px; releasing A to right+B after ~15f keeps rising briefly then arcs down. At f16 Mario was above the pipe and still airborne."
+    },
+    {
+      "decision": 20,
+      "nes_frame": 233,
+      "slot": 6,
+      "change": "revise",
+      "text": "Previous run-jump descended beside the first Goomba between the pipes; continue holding right+B during descent and jump again before reaching the enemy."
+    }
+  ],
+  "final_notes": {
+    "1": "Walking right 20f moved +13 px (~0.65 px/f); early ground is clear. Test running with B next.",
+    "2": "Running right+B 20f moved +45 px (~2.25 px/f), clearly faster than walking; ground remained clear.",
+    "3": "Run right+B reached ~3 px/f steady (60px/20f); no obstacles hit yet. Jump+A+B should clear blocks/enemies.",
+    "4": "Run-jump right+A 18f: +54px horizontal, +73 up. Adding right+A+B 10f: +30 horiz, +13 up. At f104 still airborne above the block row; B sustains about 3 px/f.",
+    "5": "After descent, right+B 10f moved +30px and Mario is safely on the raised brick row. Running right+B is clear at 3 px/f; recheck edge ahead.",
+    "6": "Previous run-jump descended beside the first Goomba between the pipes; continue holding right+B during descent and jump again before reaching the enemy."
+  },
+  "run_dir": "runs/run_0012",
+  "env": "SuperMarioBros-1-1-v0",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "api_style": "chat",
+  "structured_outputs": false,
+  "format_retries": 0,
+  "reasoning_effort": "low",
+  "screen_upscale": 3,
+  "image_detail": "high",
+  "temporal_frames": 3,
+  "temporal_sample_every_n_frames": 6,
+  "stateful_turns": 0,
+  "decisions": 20,
+  "api_calls": 20,
+  "failed_calls": 1,
+  "input_tokens": 44333,
+  "cached_input_tokens": 8192,
+  "cache_write_tokens": 0,
+  "output_tokens": 59983,
+  "reasoning_tokens": 57494,
+  "estimated_cost_usd": 0.082871,
+  "api_seconds": 323.95,
+  "thinking": true,
+  "seconds_per_call": 16.2,
+  "reasoning_tokens_per_call": 2875,
+  "nes_frames": 234,
+  "game_seconds": 3.9,
+  "max_x_position": 677,
+  "max_decisions": 160,
+  "max_frames": 9000,
+  "max_output_tokens": 32000,
+  "stop_on_death": true,
+  "land_before_deciding": false,
+  "landings": 0,
+  "landing_frames": 0,
+  "land_y_samples": [],
+  "captured_frames": 58,
+  "final_x_position": 677,
+  "flag_get": false,
+  "stop_reason": "died",
+  "video_fps": 15,
+  "capture_every_n_frames": 4,
+  "decision_log": [
+    {
+      "decision": 1,
+      "nes_frame": 1,
+      "x_before": 40,
+      "x_after": 53,
+      "dx": 13,
+      "observation_frames": [
+        1
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "none",
+        "hazard_distance": "none",
+        "risk": "low"
+      },
+      "confidence": 0.97,
+      "requested_reobserve_after": 20,
+      "effective_reobserve_after": 20,
+      "proposed_plan": [
+        {
+          "action": 1,
+          "action_name": "right",
+          "frames": 20
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 1,
+          "action_name": "right",
+          "frames": 20
+        }
+      ],
+      "frames_executed": 20,
+      "note": "Start of World 1-1; Mario is on flat ground with no immediate hazard. Move right to establish speed and inspect upcoming terrain.",
+      "note_update": null
+    },
+    {
+      "decision": 2,
+      "nes_frame": 21,
+      "x_before": 53,
+      "x_after": 98,
+      "dx": 45,
+      "observation_frames": [
+        13,
+        19,
+        21
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "none",
+        "hazard_distance": "none",
+        "risk": "low"
+      },
+      "confidence": 0.96,
+      "requested_reobserve_after": 20,
+      "effective_reobserve_after": 20,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 30
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 20
+        }
+      ],
+      "frames_executed": 20,
+      "note": "No hazards visible. Run right to gain speed and make progress; reobserve shortly for the first obstacle.",
+      "note_update": {
+        "decision": 2,
+        "nes_frame": 21,
+        "slot": 1,
+        "change": "write",
+        "text": "Walking right 20f moved +13 px (~0.65 px/f); early ground is clear. Test running with B next."
+      }
+    },
+    {
+      "decision": 3,
+      "nes_frame": 41,
+      "x_before": 98,
+      "x_after": 158,
+      "dx": 60,
+      "observation_frames": [
+        33,
+        39,
+        41
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "none",
+        "hazard_distance": "far",
+        "risk": "low"
+      },
+      "confidence": 0.97,
+      "requested_reobserve_after": 20,
+      "effective_reobserve_after": 20,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 25
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 20
+        }
+      ],
+      "frames_executed": 20,
+      "note": "Ground ahead is clear; running right is efficient. Keep right+B and reassess before the approaching floating block.",
+      "note_update": {
+        "decision": 3,
+        "nes_frame": 41,
+        "slot": 2,
+        "change": "write",
+        "text": "Running right+B 20f moved +45 px (~2.25 px/f), clearly faster than walking; ground remained clear."
+      }
+    },
+    {
+      "decision": 4,
+      "nes_frame": 61,
+      "x_before": 158,
+      "x_after": 203,
+      "dx": 45,
+      "observation_frames": [
+        53,
+        59,
+        61
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "none",
+        "hazard_distance": "none",
+        "risk": "low"
+      },
+      "confidence": 0.85,
+      "requested_reobserve_after": 15,
+      "effective_reobserve_after": 15,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 30
+        },
+        {
+          "action": 2,
+          "action_name": "right+A",
+          "frames": 20
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 15
+        }
+      ],
+      "frames_executed": 15,
+      "note": "Clear ground, running at ~3 px/frame; question block and likely Goomba ahead \u2014 keep sprinting and jump when close.",
+      "note_update": {
+        "decision": 4,
+        "nes_frame": 61,
+        "slot": 3,
+        "change": "write",
+        "text": "Run right+B reached ~3 px/f steady (60px/20f); no obstacles hit yet. Jump+A+B should clear blocks/enemies."
+      }
+    },
+    {
+      "decision": 5,
+      "nes_frame": 76,
+      "x_before": 203,
+      "x_after": 257,
+      "dx": 54,
+      "observation_frames": [
+        67,
+        73,
+        76
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "none",
+        "hazard_distance": "none",
+        "risk": "low"
+      },
+      "confidence": 0.96,
+      "requested_reobserve_after": 18,
+      "effective_reobserve_after": 18,
+      "proposed_plan": [
+        {
+          "action": 2,
+          "action_name": "right+A",
+          "frames": 18
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 2,
+          "action_name": "right+A",
+          "frames": 18
+        }
+      ],
+      "frames_executed": 18,
+      "note": "Ground is clear; the first ? block is overhead roughly 50 px ahead. Continue running at ~3 px/f and re-scan for a Goomba.",
+      "note_update": null
+    },
+    {
+      "decision": 6,
+      "nes_frame": 94,
+      "x_before": 257,
+      "x_after": 287,
+      "dx": 30,
+      "observation_frames": [
+        82,
+        88,
+        94
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "enemy",
+        "hazard_distance": "medium",
+        "risk": "medium"
+      },
+      "confidence": 0.86,
+      "requested_reobserve_after": 16,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 10
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 6
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Hold the running jump briefly to stay above the question-block area, then release A while keeping B; observe before reaching the Goomba and brick row.",
+      "note_update": {
+        "decision": 6,
+        "nes_frame": 94,
+        "slot": 4,
+        "change": "write",
+        "text": "Run-jump right+A 18f gave +54px horizontal (3px/f) and +73px vertical; running momentum persisted without B. Still airborne near the single question block."
+      }
+    },
+    {
+      "decision": 7,
+      "nes_frame": 104,
+      "x_before": 287,
+      "x_after": 317,
+      "dx": 30,
+      "observation_frames": [
+        94,
+        100,
+        104
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "enemy",
+        "hazard_distance": "medium",
+        "risk": "medium"
+      },
+      "confidence": 0.8,
+      "requested_reobserve_after": 10,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Release A and keep running right with B for 10 frames; descend onto the block platform while staying above the Goomba, then reobserve on/near landing.",
+      "note_update": {
+        "decision": 7,
+        "nes_frame": 104,
+        "slot": 4,
+        "change": "revise",
+        "text": "Run-jump right+A 18f: +54px horizontal, +73 up. Adding right+A+B 10f: +30 horiz, +13 up. At f104 still airborne above the block row; B sustains about 3 px/f."
+      }
+    },
+    {
+      "decision": 8,
+      "nes_frame": 114,
+      "x_before": 317,
+      "x_after": 347,
+      "dx": 30,
+      "observation_frames": [
+        104,
+        110,
+        114
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "enemy",
+        "hazard_distance": "near",
+        "risk": "low"
+      },
+      "confidence": 0.95,
+      "requested_reobserve_after": 10,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 20
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Descending onto the first brick of the raised block row; Goomba is below and behind. Run right to land and cross the platform, then reobserve near its edge.",
+      "note_update": {
+        "decision": 8,
+        "nes_frame": 114,
+        "slot": 5,
+        "change": "write",
+        "text": "After jump apex, right+B descent moved down 22px over 10f. At f114 Mario is descending onto the raised brick row, with a Goomba below/behind."
+      }
+    },
+    {
+      "decision": 9,
+      "nes_frame": 124,
+      "x_before": 347,
+      "x_after": 377,
+      "dx": 30,
+      "observation_frames": [
+        114,
+        120,
+        124
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "none",
+        "hazard_distance": "none",
+        "risk": "low"
+      },
+      "confidence": 0.93,
+      "requested_reobserve_after": 10,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 20
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Mario is on the raised brick row at x347 with clear space ahead; continue running right and recheck soon.",
+      "note_update": {
+        "decision": 9,
+        "nes_frame": 124,
+        "slot": 5,
+        "change": "revise",
+        "text": "After descent, right+B 10f moved +30px and Mario is safely on the raised brick row. Running right+B is clear at 3 px/f; recheck edge ahead."
+      }
+    },
+    {
+      "decision": 10,
+      "nes_frame": 134,
+      "x_before": 377,
+      "x_after": 422,
+      "dx": 45,
+      "observation_frames": [
+        124,
+        130,
+        134
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "pipe",
+        "hazard_distance": "medium",
+        "risk": "medium"
+      },
+      "confidence": 0.87,
+      "requested_reobserve_after": 15,
+      "effective_reobserve_after": 15,
+      "proposed_plan": [
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 15
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 15
+        }
+      ],
+      "frames_executed": 15,
+      "note": "Mario is grounded on the raised brick row. The right edge is close, and the pipe ahead is below platform level; jump now while holding right so the arc clears i",
+      "note_update": null
+    },
+    {
+      "decision": 11,
+      "nes_frame": 149,
+      "x_before": 422,
+      "x_after": 452,
+      "dx": 30,
+      "observation_frames": [
+        140,
+        146,
+        149
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "pipe",
+        "hazard_distance": "near",
+        "risk": "low"
+      },
+      "confidence": 0.93,
+      "requested_reobserve_after": 16,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 16
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Mario is high above the pipe near jump apex. Keep running right with B to clear it; do not press A again until landing.",
+      "note_update": {
+        "decision": 11,
+        "nes_frame": 149,
+        "slot": 6,
+        "change": "write",
+        "text": "Run-jump from the brick row with right+A+B 15f left Mario high above the first pipe, still near apex. Continue right+B to clear the pipe before landing."
+      }
+    },
+    {
+      "decision": 12,
+      "nes_frame": 159,
+      "x_before": 452,
+      "x_after": 476,
+      "dx": 24,
+      "observation_frames": [
+        149,
+        155,
+        159
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "pipe",
+        "hazard_distance": "immediate",
+        "risk": "medium"
+      },
+      "confidence": 0.9,
+      "requested_reobserve_after": 10,
+      "effective_reobserve_after": 8,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 20
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 8
+        }
+      ],
+      "frames_executed": 8,
+      "note": "Mario is descending high above the first pipe at full running speed; keep moving right to land beyond it.",
+      "note_update": {
+        "decision": 12,
+        "nes_frame": 159,
+        "slot": 6,
+        "change": "revise",
+        "text": "Frame159: descending high directly over first pipe at 3 px/f; continue right+B to land beyond it before falling."
+      }
+    },
+    {
+      "decision": 13,
+      "nes_frame": 167,
+      "x_before": 476,
+      "x_after": 506,
+      "dx": 30,
+      "observation_frames": [
+        159,
+        165,
+        167
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "pipe",
+        "hazard_distance": "medium",
+        "risk": "low"
+      },
+      "confidence": 0.9,
+      "requested_reobserve_after": 12,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 12
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Mario is descending after clearing the first pipe at running speed; keep moving right and watch the second pipe ahead.",
+      "note_update": {
+        "decision": 13,
+        "nes_frame": 167,
+        "slot": 6,
+        "change": "revise",
+        "text": "Frame167: descending above/just past first pipe at ~3px/f; next pipe is ahead. Continue right+B and recheck before landing."
+      }
+    },
+    {
+      "decision": 14,
+      "nes_frame": 177,
+      "x_before": 506,
+      "x_after": 536,
+      "dx": 30,
+      "observation_frames": [
+        167,
+        173,
+        177
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "pipe",
+        "hazard_distance": "medium",
+        "risk": "low"
+      },
+      "confidence": 0.9,
+      "requested_reobserve_after": 16,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 16
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Still airborne over the gap between pipes; the next tall pipe is well ahead, so preserve running momentum and reassess shortly.",
+      "note_update": {
+        "decision": 14,
+        "nes_frame": 177,
+        "slot": 6,
+        "change": "revise",
+        "text": "f177: after right+B x10 still airborne over gap between pipes; tall pipe ahead ~300px, not immediate. Keep running right+B and recheck on landing."
+      }
+    },
+    {
+      "decision": 15,
+      "nes_frame": 187,
+      "x_before": 536,
+      "x_after": 584,
+      "dx": 48,
+      "observation_frames": [
+        177,
+        183,
+        187
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "pipe",
+        "hazard_distance": "medium",
+        "risk": "medium"
+      },
+      "confidence": 0.82,
+      "requested_reobserve_after": 16,
+      "effective_reobserve_after": 16,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 8
+        },
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 18
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 8
+        },
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 8
+        }
+      ],
+      "frames_executed": 16,
+      "note": "Grounded and running at 3 px/f. Tall pipe is about 70 px ahead, with a Goomba just beyond it; run briefly, then full run-jump to clear the pipe and land past th",
+      "note_update": {
+        "decision": 15,
+        "nes_frame": 187,
+        "slot": 6,
+        "change": "revise",
+        "text": "f187: Landed safely and running right+B at 3 px/f. Tall pipe ~70 px ahead with Goomba beyond. Need short run then full run-jump to clear both."
+      }
+    },
+    {
+      "decision": 16,
+      "nes_frame": 203,
+      "x_before": 584,
+      "x_after": 608,
+      "dx": 24,
+      "observation_frames": [
+        193,
+        199,
+        203
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "pipe",
+        "hazard_distance": "immediate",
+        "risk": "high"
+      },
+      "confidence": 0.86,
+      "requested_reobserve_after": 10,
+      "effective_reobserve_after": 8,
+      "proposed_plan": [
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 10
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 8
+        }
+      ],
+      "frames_executed": 8,
+      "note": "Continue the full run-jump to clear the tall pipe rim; reassess before passing the Goomba.",
+      "note_update": {
+        "decision": 16,
+        "nes_frame": 203,
+        "slot": 6,
+        "change": "revise",
+        "text": "f203: Run-jump toward tall pipe underway: +38px up after 8f, 3px/f right. Pipe rim ~14px above and ~12px ahead; hold A+B to clear, then right+B past Goomba."
+      }
+    },
+    {
+      "decision": 17,
+      "nes_frame": 211,
+      "x_before": 608,
+      "x_after": 638,
+      "dx": 30,
+      "observation_frames": [
+        203,
+        209,
+        211
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "enemy",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.9,
+      "requested_reobserve_after": 12,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 12
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Mario has cleared the first pipe rim and is moving right at about 3 px/f; keep running airborne past the Goomba, then reassess before descending near the next p",
+      "note_update": {
+        "decision": 17,
+        "nes_frame": 211,
+        "slot": 6,
+        "change": "revise",
+        "text": "Run-jump with A+B held 16f rose +68px; releasing A to right+B after ~15f keeps rising briefly then arcs down. At f16 Mario was above the pipe and still airborne."
+      }
+    },
+    {
+      "decision": 18,
+      "nes_frame": 221,
+      "x_before": 638,
+      "x_after": 656,
+      "dx": 18,
+      "observation_frames": [
+        211,
+        217,
+        221
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "enemy",
+        "hazard_distance": "near",
+        "risk": "medium"
+      },
+      "confidence": 0.86,
+      "requested_reobserve_after": 6,
+      "effective_reobserve_after": 6,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 6
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 6
+        }
+      ],
+      "frames_executed": 6,
+      "note": "Mario is descending from the jump over the short pipe; goomba is below/ahead. Continue right+B briefly to time landing or takeoff for the tall pipe.",
+      "note_update": null
+    },
+    {
+      "decision": 19,
+      "nes_frame": 227,
+      "x_before": 656,
+      "x_after": 674,
+      "dx": 18,
+      "observation_frames": [
+        217,
+        221,
+        227
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "enemy",
+        "hazard_distance": "near",
+        "risk": "high"
+      },
+      "confidence": 0.82,
+      "requested_reobserve_after": 6,
+      "effective_reobserve_after": 6,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 6
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 6
+        }
+      ],
+      "frames_executed": 6,
+      "note": "Descending toward the goomba with landing imminent. Continue running briefly, then jump as soon as Mario is grounded.",
+      "note_update": null
+    },
+    {
+      "decision": 20,
+      "nes_frame": 233,
+      "x_before": 674,
+      "x_after": 677,
+      "dx": 3,
+      "observation_frames": [
+        221,
+        227,
+        233
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "enemy",
+        "hazard_distance": "immediate",
+        "risk": "critical"
+      },
+      "confidence": 0.78,
+      "requested_reobserve_after": 8,
+      "effective_reobserve_after": 8,
+      "proposed_plan": [
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 8
+        },
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 8
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 4,
+          "action_name": "right+A+B",
+          "frames": 1
+        }
+      ],
+      "frames_executed": 1,
+      "note": "Mario is descending directly toward the Goomba between the pipes; jump immediately with A+B rather than waiting to land.",
+      "note_update": {
+        "decision": 20,
+        "nes_frame": 233,
+        "slot": 6,
+        "change": "revise",
+        "text": "Previous run-jump descended beside the first Goomba between the pipes; continue holding right+B during descent and jump again before reaching the enemy."
+      }
+    }
+  ],
+  "created_at": "2026-12-18T04:36:00.812488"
+}

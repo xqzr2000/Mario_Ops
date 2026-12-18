@@ -1,0 +1,289 @@
+{
+  "harness_version": 3,
+  "game_notes": true,
+  "note_updates": 3,
+  "note_history": [
+    {
+      "decision": 2,
+      "nes_frame": 31,
+      "slot": 1,
+      "change": "write",
+      "text": "right+B on flat ground gives ~1.57 px/frame with no vertical change; safe for cruising."
+    },
+    {
+      "decision": 3,
+      "nes_frame": 61,
+      "slot": 2,
+      "change": "write",
+      "text": "right+A x30 from ground gave dx+90 (~3 px/f) and dy+86 upward; Mario remained airborne near the top of a long rising arc."
+    },
+    {
+      "decision": 5,
+      "nes_frame": 81,
+      "slot": 1,
+      "change": "revise",
+      "text": "Sustained right+B on flat ground reaches about 3 px/frame after acceleration; confirmed by +30 px over 10 frames."
+    }
+  ],
+  "final_notes": {
+    "1": "Sustained right+B on flat ground reaches about 3 px/frame after acceleration; confirmed by +30 px over 10 frames.",
+    "2": "right+A x30 from ground gave dx+90 (~3 px/f) and dy+86 upward; Mario remained airborne near the top of a long rising arc."
+  },
+  "run_dir": "runs/run_0010",
+  "env": "SuperMarioBros-1-1-v0",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "api_style": "chat",
+  "structured_outputs": false,
+  "format_retries": 0,
+  "reasoning_effort": "low",
+  "screen_upscale": 3,
+  "image_detail": "high",
+  "temporal_frames": 3,
+  "temporal_sample_every_n_frames": 6,
+  "stateful_turns": 0,
+  "decisions": 5,
+  "api_calls": 5,
+  "failed_calls": 0,
+  "input_tokens": 9164,
+  "cached_input_tokens": 1536,
+  "cache_write_tokens": 0,
+  "output_tokens": 6615,
+  "reasoning_tokens": 6022,
+  "estimated_cost_usd": 0.010236,
+  "api_seconds": 37.62,
+  "thinking": true,
+  "seconds_per_call": 7.52,
+  "reasoning_tokens_per_call": 1204,
+  "nes_frames": 106,
+  "game_seconds": 1.767,
+  "max_x_position": 312,
+  "max_decisions": 160,
+  "max_frames": 9000,
+  "max_output_tokens": 32000,
+  "stop_on_death": true,
+  "land_before_deciding": false,
+  "landings": 0,
+  "landing_frames": 0,
+  "land_y_samples": [],
+  "captured_frames": 26,
+  "final_x_position": 312,
+  "flag_get": false,
+  "stop_reason": "died",
+  "video_fps": 15,
+  "capture_every_n_frames": 4,
+  "decision_log": [
+    {
+      "decision": 1,
+      "nes_frame": 1,
+      "x_before": 40,
+      "x_after": 87,
+      "dx": 47,
+      "observation_frames": [
+        1
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "none",
+        "hazard_distance": "none",
+        "risk": "low"
+      },
+      "confidence": 0.99,
+      "requested_reobserve_after": 30,
+      "effective_reobserve_after": 30,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 30
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 30
+        }
+      ],
+      "frames_executed": 30,
+      "note": "Start of World 1-1 on flat ground; no obstacle nearby. Run right to build progress and reassess before the first enemy.",
+      "note_update": null
+    },
+    {
+      "decision": 2,
+      "nes_frame": 31,
+      "x_before": 87,
+      "x_after": 177,
+      "dx": 90,
+      "observation_frames": [
+        19,
+        25,
+        31
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "none",
+        "hazard_distance": "far",
+        "risk": "low"
+      },
+      "confidence": 0.9,
+      "requested_reobserve_after": 30,
+      "effective_reobserve_after": 30,
+      "proposed_plan": [
+        {
+          "action": 2,
+          "action_name": "right+A",
+          "frames": 30
+        },
+        {
+          "action": 2,
+          "action_name": "right+A",
+          "frames": 30
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 2,
+          "action_name": "right+A",
+          "frames": 30
+        }
+      ],
+      "frames_executed": 30,
+      "note": "Running right at full speed on flat ground; a block row is just entering at right edge, we pass beneath it safely.",
+      "note_update": {
+        "decision": 2,
+        "nes_frame": 31,
+        "slot": 1,
+        "change": "write",
+        "text": "right+B on flat ground gives ~1.57 px/frame with no vertical change; safe for cruising."
+      }
+    },
+    {
+      "decision": 3,
+      "nes_frame": 61,
+      "x_before": 177,
+      "x_after": 207,
+      "dx": 30,
+      "observation_frames": [
+        49,
+        55,
+        61
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "block",
+        "hazard_distance": "medium",
+        "risk": "low"
+      },
+      "confidence": 0.9,
+      "requested_reobserve_after": 18,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 18
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Mario is airborne above and left of the first ? block. Continue right briefly with B to approach while still above it, then reassess before descending into its ",
+      "note_update": {
+        "decision": 3,
+        "nes_frame": 61,
+        "slot": 2,
+        "change": "write",
+        "text": "right+A x30 from ground gave dx+90 (~3 px/f) and dy+86 upward; Mario remained airborne near the top of a long rising arc."
+      }
+    },
+    {
+      "decision": 4,
+      "nes_frame": 71,
+      "x_before": 207,
+      "x_after": 237,
+      "dx": 30,
+      "observation_frames": [
+        61,
+        67,
+        71
+      ],
+      "scene": {
+        "airborne": true,
+        "hazard_type": "block",
+        "hazard_distance": "near",
+        "risk": "low"
+      },
+      "confidence": 0.6,
+      "requested_reobserve_after": 10,
+      "effective_reobserve_after": 10,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 12
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 10
+        }
+      ],
+      "frames_executed": 10,
+      "note": "Mid-air descending at 3px/frame, about to land on the ? block row; goomba appears far right on ground.",
+      "note_update": null
+    },
+    {
+      "decision": 5,
+      "nes_frame": 81,
+      "x_before": 237,
+      "x_after": 312,
+      "dx": 75,
+      "observation_frames": [
+        71,
+        77,
+        81
+      ],
+      "scene": {
+        "airborne": false,
+        "hazard_type": "enemy",
+        "hazard_distance": "medium",
+        "risk": "medium"
+      },
+      "confidence": 0.95,
+      "requested_reobserve_after": 25,
+      "effective_reobserve_after": 25,
+      "proposed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 25
+        }
+      ],
+      "executed_plan": [
+        {
+          "action": 3,
+          "action_name": "right+B",
+          "frames": 25
+        }
+      ],
+      "frames_executed": 25,
+      "note": "Mario is grounded with a Goomba ahead to the right; continue running right and reobserve before needing to jump.",
+      "note_update": {
+        "decision": 5,
+        "nes_frame": 81,
+        "slot": 1,
+        "change": "revise",
+        "text": "Sustained right+B on flat ground reaches about 3 px/frame after acceleration; confirmed by +30 px over 10 frames."
+      }
+    }
+  ],
+  "created_at": "2026-12-18T04:00:44.413452"
+}
