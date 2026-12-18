@@ -4,19 +4,7 @@
 
 ## Same level, three Marios
 
-<p align="center">
-  <a href="Mario_Assets/comparison.mp4"><img src="Mario_Assets/comparison.png" alt="Three panels of World 1-1 at the same moment of game time: a Double DQN reaches the flag at 30.8 s, GPT-6.3 Astra without in-game notes at 20.7 s and Astra with in-game notes at 19.6 s"></a>
-  <br>
-  <a href="Mario_Assets/comparison.mp4"><strong>Watch the comparison</strong></a> · all three play at game speed, frame for frame
-</p>
-
-<table>
-  <tr>
-    <td align="center"><a href="Mario_Assets/ddqn.mp4"><img src="Mario_Assets/ddqn.png" width="260" alt="Double DQN reaching the flag"></a><br><sub>Double DQN · 18 h of training</sub></td>
-    <td align="center"><a href="Mario_Assets/astra-notes-off.mp4"><img src="Mario_Assets/astra-notes-off.png" width="260" alt="Astra without in-game notes reaching the flag"></a><br><sub>Astra, no in-game notes</sub></td>
-    <td align="center"><a href="Mario_Assets/astra-notes-on.mp4"><img src="Mario_Assets/astra-notes-on.png" width="260" alt="Astra with in-game notes reaching the flag"></a><br><sub>Astra + in-game notes</sub></td>
-  </tr>
-</table>
+https://github.com/user-attachments/assets/9ceef986-0a53-4b0e-8ba7-20a554525b7f
 
 On the left is the Double DQN I trained for 18 hours in Colab. The other two
 are GPT-6.3 Astra, a general-purpose vision model with no Mario-specific
