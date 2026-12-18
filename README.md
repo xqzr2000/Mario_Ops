@@ -2,6 +2,11 @@
 
 *Russell's favourite, 心头好，so many first-times with this project.*
 
+> **Complete — December 2026.** I've called Mario_Ops done. This repo keeps
+> the code, runs and videos. Why I stopped here, and what each stage taught
+> me, is in my reflection:
+> [**Mario_Ops — So Many First Times**](https://github.com/xqzr2000/Russell-Study-ML/blob/main/Project_Reflections/Mario_Ops.md).
+
 ## Same level, three Marios
 
 https://github.com/user-attachments/assets/9ceef986-0a53-4b0e-8ba7-20a554525b7f
