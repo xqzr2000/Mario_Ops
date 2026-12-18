@@ -12,7 +12,7 @@ thinks never show up in a video.
 | `ddqn.png`, `astra-notes-off.png`, `astra-notes-on.png` | One still per panel at its decisive moment, with a play icon |
 | `ddqn.mp4`, `astra-notes-off.mp4`, `astra-notes-on.mp4` | Each panel on its own |
 | `Colab_FLAG_20260714.mp4` | The Double DQN's original flag run from Colab, the source of the left panel |
-| `openai-run1.mp4` … `openai-run6.mp4` | Astra's first six games, described in [Six lives in World 1-1](../Mario_OpenAI/README.md#six-lives-in-world-1-1) |
+| `openai-run1.mp4` … `openai-run6.mp4` | Astra's first six games, described in [The first six games](../Mario_OpenAI/README.md#the-first-six-games) |
 
 The Astra panels show each arm's fastest flag from round
 [`astra-notes-v1`](../Mario_OpenAI/experiments/astra-notes-v1/): run 4 (notes

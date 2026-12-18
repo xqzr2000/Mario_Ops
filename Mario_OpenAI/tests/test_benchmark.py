@@ -1,4 +1,4 @@
-"""Offline checks. Run from Mario_OpenAI with python -m unittest test_benchmark."""
+"""Offline checks. Run from Mario_OpenAI with python -m unittest discover -s tests."""
 
 import json
 import os

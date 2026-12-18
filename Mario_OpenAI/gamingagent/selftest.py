@@ -1,10 +1,10 @@
 #!/usr/bin/env python
 """
-tools/harness_selftest.py -- offline checks for the harness. No API key,
+gamingagent/selftest.py -- offline checks for the harness. No API key,
 no network, no spend. Run from anywhere:
 
-    python Mario_OpenAI/tools/harness_selftest.py          # all checks
-    python Mario_OpenAI/tools/harness_selftest.py ram      # one check
+    python Mario_OpenAI/gamingagent/selftest.py          # all checks
+    python Mario_OpenAI/gamingagent/selftest.py ram      # one check
 
 Checks (each prints PASS/FAIL; exit code is non-zero if any failed):
 
@@ -44,9 +44,10 @@ import warnings
 from pathlib import Path
 from types import SimpleNamespace
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent       # Mario_OpenAI/gamingagent/
 PROJECT = HERE.parent                         # Mario_OpenAI/
 sys.path.insert(0, str(PROJECT))
+sys.path.insert(0, str(HERE))
 os.chdir(PROJECT)
 warnings.filterwarnings("ignore")
 

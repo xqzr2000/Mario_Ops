@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# Mario_OpenAI/tools/harness_ablation.sh
+# Mario_OpenAI/gamingagent/ablation.sh
 #
 # Answers: which harness modules actually move final_x, and at what cost?
 #
@@ -11,8 +11,8 @@
 #
 # Two modes:
 #
-#   bash tools/harness_ablation.sh              # MODE=ablation (default)
-#   MODE=lessons bash tools/harness_ablation.sh # learning curve
+#   bash gamingagent/ablation.sh              # MODE=ablation (default)
+#   MODE=lessons bash gamingagent/ablation.sh # learning curve
 #
 # ablation  Independent runs. HARNESS_LESSONS is forced to "off" for every
 #           condition, whatever its preset says -- a lesson written by
@@ -52,13 +52,13 @@ CONDITIONS=(
 if [[ -z "${OPENAI_API_KEY:-}" ]]; then
     echo "OPENAI_API_KEY is not set." >&2; exit 1
 fi
-if [[ ! -f harness_play.py ]]; then
-    echo "Run this from Mario_OpenAI/ (harness_play.py not found here)." >&2; exit 1
+if [[ ! -f gamingagent/harness_play.py ]]; then
+    echo "Run this from Mario_OpenAI/ (gamingagent/harness_play.py not found)." >&2; exit 1
 fi
 
 # Offline checks first: a broken harness should fail for free, not
 # fifteen runs in.
-python tools/harness_selftest.py ram identity >/tmp/harness_selftest.log 2>&1 || {
+python gamingagent/selftest.py ram identity >/tmp/harness_selftest.log 2>&1 || {
     echo "harness_selftest failed -- see /tmp/harness_selftest.log" >&2; exit 1; }
 
 python - "$MODEL" <<'PY' || exit 1
@@ -100,7 +100,7 @@ if [[ "$MODE" == "lessons" ]]; then
     for A in $(seq 1 "$ATTEMPTS"); do
         printf '=== attempt %-2s ... ' "$A"
         env OPENAI_MODEL="$MODEL" HARNESS_PRESET=full HARNESS_LESSONS_DIR="$LDIR" \
-            python harness_play.py >/tmp/harness_run.log 2>&1 \
+            python gamingagent/harness_play.py >/tmp/harness_run.log 2>&1 \
             || { echo "FAILED (see /tmp/harness_run.log)"; tail -5 /tmp/harness_run.log; continue; }
         record "attempt" "$A"
     done
@@ -115,7 +115,7 @@ for C in "${CONDITIONS[@]}"; do
         printf '=== %-14s rep %s ... ' "$LABEL" "$REP"
         # shellcheck disable=SC2086 -- OVERRIDES is intentionally word-split
         env OPENAI_MODEL="$MODEL" $OVERRIDES HARNESS_LESSONS=off \
-            python harness_play.py >/tmp/harness_run.log 2>&1 \
+            python gamingagent/harness_play.py >/tmp/harness_run.log 2>&1 \
             || { echo "FAILED (see /tmp/harness_run.log)"; tail -5 /tmp/harness_run.log; continue; }
         record "$LABEL" "$REP"
     done

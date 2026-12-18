@@ -1,9 +1,9 @@
 """
 Mario_OpenAI -- harness entry point.
 
-    cd Mario_OpenAI && python harness_play.py                      # preset "ram"
-    HARNESS_PRESET=gamingagent python harness_play.py
-    HARNESS_PRESET=baseline    python harness_play.py              # == openai_play.py
+    cd Mario_OpenAI && python gamingagent/harness_play.py                      # preset "ram"
+    HARNESS_PRESET=gamingagent python gamingagent/harness_play.py
+    HARNESS_PRESET=baseline    python gamingagent/harness_play.py              # == openai_play.py
 
 Same level, same 7 actions, same decision loop, same runs/run_NNNN/
 output contract as openai_play.py -- the loop below is that loop with
@@ -31,6 +31,10 @@ import os
 import sys
 from datetime import datetime
 from pathlib import Path
+
+# Parked in Mario_OpenAI/gamingagent/: config, openai_agent, openai_play and
+# video_utils live one folder up.
+sys.path.insert(1, str(Path(__file__).resolve().parent.parent))
 
 import gym
 
