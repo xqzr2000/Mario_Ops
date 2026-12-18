@@ -34,14 +34,17 @@ The two players work in very different ways:
 | **Decides** | Every 4 NES frames, 15 times per second of game time. [**Fast enough to play live**](Mario_OpenAI/README.md#can-the-double-dqn-play-live): one decision takes about 0.8 ms of its 66.7 ms budget | Once per plan, which can cover up to 90 frames (1.5 s), though in practice it looked again 4 to 6 times a second. Each call takes about 5 s while the emulator waits. [**Too slow to play live**](Mario_OpenAI/README.md#too-slow-to-play-live): that would need an answer in about 0.2 s |
 | **Learned Mario from** | 18 hours of training in Colab | Nothing Mario-specific |
 
-I expected the notes to be the story. They weren't. **What 21 controlled
-games showed:**
+I built Mario_OpenAI as a harness project, and I was sure the in-game notes
+were what let a vision model reach the flag. The experiments said otherwise:
+neither the harness changes nor the notes made the difference.
+
+**What 21 controlled games showed:**
 
 - **A general-purpose model can finish World 1-1 on its first life.** Astra
   reached the flag in **5 of 9** games.
 - **My harness changes made no measurable difference.** The older V2 harness,
-  V3 with in-game notes and V3 without them reached the flag 2, 2 and 1 times
-  out of 3.
+  V3 with in-game notes and V3 without them each reached the flag 2, 2 and 1
+  times out of 3.
 - **The model did.** On the same harness, two smaller vision models reached
   the flag **0 of 12** times (Fisher's exact test, p ≈ 0.006). One of them
   thought at Astra's pace, the other for far longer.
